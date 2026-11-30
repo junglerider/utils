@@ -4,7 +4,7 @@ Utilities for Go applications, implemented with zero external dependencies, just
 
  `junglerider/utils` requires Go 1.27.1 or later.
 
-## [duration](docs/duration.md) - parse-duration
+## [duration](duration/README.md) - parse-duration
 
 | Function or method | Description |
 | --- | --- |
@@ -17,7 +17,7 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `(Value).In(unit string) (float64, error)` | Return the value in a named locale unit. |
 | `(Value).AsDuration() (time.Duration, error)` | Convert to Go nanoseconds with checked rounding. |
 
-## [datefns](docs/datefns.md) - date-fns-inspired date helpers
+## [datefns](datefns/README.md) - date-fns-inspired date helpers
 
 | Function or type | Description |
 | --- | --- |
@@ -28,8 +28,9 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `Interval` | Validate inclusive intervals, test containment/overlap, and lazily iterate calendar days. |
 | `BusinessCalendar` | Add or count business days while skipping weekends and configured holidays. |
 | `RelativeTime` | Format an English relative-time phrase. |
+| `Format`, `Parse` | Localized date-fns-style formatting and parsing with explicit locale imports. |
 
-## [strcase](docs/strcase.md) - lodash style word joining
+## [strcase](strcase/README.md) - lodash style word joining
 
 | Function | Description |
 | --- | --- |
@@ -41,7 +42,7 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `UpperCase(s string) string` | Convert to uppercase words with spaces. |
 | `Words(s string) []string` | Extract words without changing their case, accents, or contractions. |
 
-## [strpad](docs/strpad.md) - lodash style string padding
+## [strpad](strpad/README.md) - lodash style string padding
 
 | Function | Description |
 | --- | --- |
@@ -52,7 +53,7 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `Truncate(s string, options TruncateOptions) string` | Shorten text and append the configured omission. |
 
 
-## [n2words](docs/n2words.md) - numbers to words
+## [n2words](n2words/README.md) - numbers to words
 
 | Function or type | Description |
 | --- | --- |
@@ -63,10 +64,10 @@ Utilities for Go applications, implemented with zero external dependencies, just
 
 English is built in. Other locales are opt-in through explicit blank imports
 from `junglerider/utils/n2words/locales/<locale>`; there is no all-locales
-facade. See [docs/n2words.md](docs/n2words.md) for import paths, locale tags,
+facade. See [n2words/README.md](n2words/README.md) for import paths, locale tags,
 and variant selection.
 
-## [sliceutil](docs/sliceutil.md) - lodash style generic slice utilities
+## [sliceutil](sliceutil/README.md) - lodash style generic slice utilities
 
 | Function or type | Description |
 | --- | --- |
@@ -85,7 +86,7 @@ and variant selection.
 | `ZipObject` | Build a map from keys and values, stopping at the shorter input; the last value for a key wins. |
 | `PullAt` | Return selected slice values and a copy with their positions removed. |
 
-## [sequtil](docs/sequtil.md) - generic sequence utilities
+## [sequtil](sequtil/README.md) - generic sequence utilities
 
 Generic implementation of all functions in `sliceutil`, but for sequences iter.Seq[A] and iter.Seq2[A, B].
 

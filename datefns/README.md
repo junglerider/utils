@@ -2,7 +2,8 @@
 
 `junglerider/utils/datefns` provides a small, standard-library-only set of
 date-fns-inspired helpers for `time.Time`. It is not a complete port of
-date-fns and does not add localized parsing or formatting.
+date-fns. Localized parsing and formatting support the focused token subset
+documented below.
 
 | Function or type | Description |
 | --- | --- |
@@ -14,6 +15,7 @@ date-fns and does not add localized parsing or formatting.
 | `Interval` | Represent an inclusive interval with validation, containment, overlap, and lazy day iteration. |
 | `BusinessCalendar` | Calculate weekdays while excluding configured holidays. |
 | `RelativeTime` | Produce an English relative-time phrase with a past/future suffix. |
+| `Format`, `Parse` | Format and parse dates using supported date-fns-style tokens and opt-in locales. |
 
 ## Calendar operations
 
@@ -91,6 +93,74 @@ distance formatter.
 base := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
 datefns.RelativeTime(base.Add(-3*24*time.Hour), base) // "3 days ago"
 ```
+
+## Localized parsing and formatting
+
+English (`en` or `en-US`) is built in and is selected by an empty language
+string. Other locales are opt-in: blank-import the desired locale package;
+there is no all-locales package.
+
+| Language tag | Import path |
+| --- | --- |
+| `de` or `de-DE` | `junglerider/utils/datefns/locales/de` |
+| `en` or `en-US` | Built in; no import needed |
+| `es` or `es-ES` | `junglerider/utils/datefns/locales/es` |
+| `fr` or `fr-FR` | `junglerider/utils/datefns/locales/fr` |
+| `it` or `it-IT` | `junglerider/utils/datefns/locales/it` |
+| `ja` or `ja-JP` | `junglerider/utils/datefns/locales/ja` |
+| `pt-BR` | `junglerider/utils/datefns/locales/ptbr` |
+| `pt-PT` | `junglerider/utils/datefns/locales/ptpt` |
+| `ru` or `ru-RU` | `junglerider/utils/datefns/locales/ru` |
+| `zh-Hans-CN` | `junglerider/utils/datefns/locales/zhhanscn` |
+| `zh-Hant-TW` | `junglerider/utils/datefns/locales/zhhanttw` |
+
+Language tags are case-insensitive and accept `_` in place of `-`. Bare `pt`
+and `zh` are not aliases because they do not identify a unique variant.
+
+```go
+import (
+	"time"
+
+	"junglerider/utils/datefns"
+	_ "junglerider/utils/datefns/locales/fr"
+)
+
+date := time.Date(2024, time.March, 6, 15, 4, 5, 0, time.UTC)
+text, err := datefns.Format(date, "PPPP", "fr-FR")
+if err != nil {
+	log.Fatal(err)
+}
+_ = text // "mercredi 6 mars 2024"
+
+reference := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
+parsed, err := datefns.Parse(text, "PPPP", "fr-FR", reference)
+if err != nil {
+	log.Fatal(err)
+}
+_ = parsed // 2024-03-06 00:00:00 UTC
+```
+
+Supported tokens:
+
+| Token | Meaning |
+| --- | --- |
+| `y`, `yy`, `yyyy` | Year; `yy` uses the reference year's 100-year window. |
+| `M`, `MM`, `MMM`, `MMMM` | Numeric, abbreviated, or full month. |
+| `d`, `dd` | Day of month. |
+| `E`, `EEE`, `EEEE` | Abbreviated or full weekday; parsing validates it against the date. |
+| `H`, `HH`, `h`, `hh` | 24-hour or 12-hour clock hour. |
+| `m`, `mm`, `s`, `ss` | Minute and second. |
+| `a` | Localized AM/PM marker. |
+| `P` through `PPPP` | Locale-specific date styles, from short to full. |
+| `p` through `pppp` | Locale-specific time styles. |
+| `PPpp` | Locale-specific date and time with a localized connector. |
+| `'text'` | A quoted literal; `''` emits one apostrophe. |
+
+`Parse` uses `reference` for fields not present in the pattern, including the
+location. It rejects invalid calendar dates, mismatched weekdays, unsupported
+tokens, and unknown or unimported locales. This is intentionally a limited
+date-fns-style token set: ordinal-day tokens, time-zone tokens, and fractional
+seconds are not implemented.
 
 Examples are independent snippets inside a function and assume imports of
 `fmt`, `log`, `time`, and `junglerider/utils/datefns`.

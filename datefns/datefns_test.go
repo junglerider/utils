@@ -7,6 +7,16 @@ import (
 	"time"
 
 	"junglerider/utils/datefns"
+	_ "junglerider/utils/datefns/locales/de"
+	_ "junglerider/utils/datefns/locales/es"
+	_ "junglerider/utils/datefns/locales/fr"
+	_ "junglerider/utils/datefns/locales/it"
+	_ "junglerider/utils/datefns/locales/ja"
+	_ "junglerider/utils/datefns/locales/ptbr"
+	_ "junglerider/utils/datefns/locales/ptpt"
+	_ "junglerider/utils/datefns/locales/ru"
+	_ "junglerider/utils/datefns/locales/zhhanscn"
+	_ "junglerider/utils/datefns/locales/zhhanttw"
 )
 
 func TestCalendarBoundaries(t *testing.T) {
@@ -206,5 +216,136 @@ func TestRelativeTime(t *testing.T) {
 				t.Errorf("RelativeTime = %q; want %q", got, test.want)
 			}
 		})
+	}
+}
+
+func TestLocalizedParseAndFormat(t *testing.T) {
+	date := time.Date(2024, time.March, 6, 15, 4, 5, 0, time.UTC)
+	reference := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
+	if got, err := datefns.Format(date, "P", ""); err != nil || got != "03/06/2024" {
+		t.Errorf("Format with empty locale = %q, %v; want built-in English", got, err)
+	}
+	tests := []struct {
+		language string
+		short    string
+		full     string
+	}{
+		{"en-US", "03/06/2024", "Wednesday, March 6, 2024"},
+		{"de-DE", "06.03.2024", "Mittwoch, 6. März 2024"},
+		{"es-ES", "06/03/2024", "miércoles, 6 de marzo de 2024"},
+		{"fr-FR", "06/03/2024", "mercredi 6 mars 2024"},
+		{"it-IT", "06/03/2024", "mercoledì 6 marzo 2024"},
+		{"ja-JP", "2024/03/06", "2024年3月6日水曜日"},
+		{"pt-BR", "06/03/2024", "quarta-feira, 6 de março de 2024"},
+		{"pt-PT", "06/03/2024", "quarta-feira, 6 de março de 2024"},
+		{"ru-RU", "06.03.2024", "среда, 6 марта 2024 г."},
+		{"zh-Hans-CN", "2024/3/6", "2024年3月6日星期三"},
+		{"zh-Hant-TW", "2024/3/6", "2024年3月6日星期三"},
+	}
+	for _, test := range tests {
+		t.Run(test.language, func(t *testing.T) {
+			got, err := datefns.Format(date, "P", test.language)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != test.short {
+				t.Errorf("Format(P) = %q; want %q", got, test.short)
+			}
+
+			full, err := datefns.Format(date, "PPPP", test.language)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if full != test.full {
+				t.Errorf("Format(PPPP) = %q; want %q", full, test.full)
+			}
+			parsed, err := datefns.Parse(full, "PPPP", test.language, reference)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !parsed.Equal(time.Date(2024, time.March, 6, 0, 0, 0, 0, time.UTC)) {
+				t.Errorf("Parse(PPPP) = %v; want localized date at midnight", parsed)
+			}
+		})
+	}
+}
+
+func TestLocalizedTimeAndQuotedPattern(t *testing.T) {
+	date := time.Date(2024, time.March, 6, 15, 4, 5, 0, time.UTC)
+	for _, test := range []struct {
+		language string
+		want     string
+	}{
+		{"en", "3:04:05 PM"},
+		{"de", "15:04:05"},
+		{"ja", "15:04:05"},
+		{"zh-Hans-CN", "下午 3:04:05"},
+	} {
+		got, err := datefns.Format(date, "pp", test.language)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != test.want {
+			t.Errorf("Format(pp, %q) = %q; want %q", test.language, got, test.want)
+		}
+	}
+	combined, err := datefns.Format(date, "PPpp", "pt-BR")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "6 de mar. de 2024 às 15:04:05"; combined != want {
+		t.Errorf("Format(PPpp) = %q; want %q", combined, want)
+	}
+	combinedDate, err := datefns.Parse(combined, "PPpp", "pt-BR", time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !combinedDate.Equal(date) {
+		t.Errorf("Parse(PPpp) = %v; want %v", combinedDate, date)
+	}
+
+	pattern := "EEEE, d 'de' MMMM 'de' yyyy 'às' HH:mm:ss"
+	formatted, err := datefns.Format(date, pattern, "pt-BR")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := datefns.Parse(formatted, pattern, "pt-BR", time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !parsed.Equal(date) {
+		t.Errorf("Parse quoted pattern = %v; want %v", parsed, date)
+	}
+}
+
+func TestLocalizedParseErrors(t *testing.T) {
+	reference := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
+	if _, err := datefns.Format(reference, "YYYY-MM-dd", "en"); !errors.Is(err, datefns.ErrInvalidPattern) {
+		t.Errorf("unsupported token error = %v; want ErrInvalidPattern", err)
+	}
+	if _, err := datefns.Parse("31/02/2024", "dd/MM/yyyy", "fr", reference); !errors.Is(err, datefns.ErrParse) {
+		t.Errorf("invalid date error = %v; want ErrParse", err)
+	}
+	if _, err := datefns.Parse("6 février 2024", "d MMMM yyyy", "xx", reference); !errors.Is(err, datefns.ErrUnsupportedLocale) {
+		t.Errorf("unknown locale error = %v; want ErrUnsupportedLocale", err)
+	}
+	if _, err := datefns.Parse("99 PM", "h a", "en", reference); !errors.Is(err, datefns.ErrParse) {
+		t.Errorf("invalid 12-hour clock error = %v; want ErrParse", err)
+	}
+	if parsed, err := datefns.Parse("01/02/75", "MM/dd/yy", "en", reference); err != nil || parsed.Year() != 1975 {
+		t.Errorf("two-digit year parse = %v, %v; want year 1975", parsed, err)
+	}
+}
+
+func TestParsePreservesReferenceDefaults(t *testing.T) {
+	location := time.FixedZone("reference", 2*60*60)
+	reference := time.Date(2020, time.January, 1, 8, 9, 10, 123, location)
+	parsed, err := datefns.Parse("MARCH 6, 2024", "MMMM d, yyyy", "en", reference)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := time.Date(2024, time.March, 6, 8, 9, 10, 123, location)
+	if !parsed.Equal(want) || parsed.Location() != location {
+		t.Errorf("Parse with reference defaults = %v (%v); want %v (%v)", parsed, parsed.Location(), want, location)
 	}
 }

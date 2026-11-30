@@ -1,4 +1,4 @@
-package n2words
+package ja
 
 import (
 	"fmt"
@@ -16,14 +16,14 @@ var japaneseDigits = [...]string{"零", "一", "二", "三", "四", "五", "六"
 const japaneseDefaultCurrency = "JPY"
 
 var japaneseBackend = languageBackend{
-	code:                "ja-JP",
-	cardinalMaxExponent: 72,
-	ordinalMaxExponent:  72,
-	currencyMaxExponent: 72,
-	defaultCurrency:     japaneseDefaultCurrency,
-	cardinal:            japaneseCardinal,
-	ordinal:             japaneseOrdinal,
-	currency:            japaneseCurrency,
+	Code:                "ja-JP",
+	CardinalMaxExponent: 72,
+	OrdinalMaxExponent:  72,
+	CurrencyMaxExponent: 72,
+	DefaultCurrency:     japaneseDefaultCurrency,
+	Cardinal:            japaneseCardinal,
+	Ordinal:             japaneseOrdinal,
+	Currency:            japaneseCurrency,
 }
 
 func init() {
@@ -35,14 +35,14 @@ func japaneseCardinal(number decimalNumber, options Options) (string, error) {
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("マイナス")
 	}
-	result.WriteString(japaneseIntegerWords(number.integer))
-	if number.hasFraction {
+	result.WriteString(japaneseIntegerWords(number.Integer))
+	if number.HasFraction {
 		result.WriteString("点")
-		for i := 0; i < len(number.fraction); i++ {
-			result.WriteString(japaneseDigits[number.fraction[i]-'0'])
+		for i := 0; i < len(number.Fraction); i++ {
+			result.WriteString(japaneseDigits[number.Fraction[i]-'0'])
 		}
 	}
 	return result.String(), nil
@@ -52,7 +52,7 @@ func japaneseOrdinal(number decimalNumber, options Options) (string, error) {
 	if err := rejectUnknownOptions(options); err != nil {
 		return "", err
 	}
-	return "第" + japaneseIntegerWords(number.integer), nil
+	return "第" + japaneseIntegerWords(number.Integer), nil
 }
 
 func japaneseCurrency(number decimalNumber, options Options) (string, error) {
@@ -61,19 +61,19 @@ func japaneseCurrency(number decimalNumber, options Options) (string, error) {
 	}
 	code := currencyOption(options, japaneseDefaultCurrency)
 	if code != "JPY" {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
-	if number.hasFraction {
+	if number.HasFraction {
 		minor := japaneseCurrencyMinorUnits(number)
 		if minor != 0 {
-			return "", fmt.Errorf("%w: JPY has no minor unit", ErrInvalidOption)
+			return "", fmt.Errorf("%w: JPY has no minor unit", errInvalidOption)
 		}
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("マイナス")
 	}
-	result.WriteString(japaneseIntegerWords(number.integer))
+	result.WriteString(japaneseIntegerWords(number.Integer))
 	result.WriteString("円")
 	return result.String(), nil
 }
@@ -136,10 +136,10 @@ func splitMyriadGroups(value *big.Int) []uint32 {
 }
 
 func japaneseCurrencyMinorUnits(number decimalNumber) uint64 {
-	if !number.hasFraction {
+	if !number.HasFraction {
 		return 0
 	}
-	fraction := number.fraction
+	fraction := number.Fraction
 	if len(fraction) > 2 {
 		fraction = fraction[:2]
 	}

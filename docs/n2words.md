@@ -1,8 +1,8 @@
 # n2words
 
 `junglerider/utils/n2words` spells exact decimal strings as words. It supports
-cardinal, ordinal, and currency forms for the locales below, using only the Go
-standard library.
+cardinal, ordinal, and currency forms using only the Go standard library.
+English (USA) is built in; each other locale must be imported explicitly.
 
 The implementation is based on [n2words](https://github.com/forzagreen/n2words)
 and its [Rust port](https://github.com/forzagreen/n2words-rs). The upstream
@@ -10,23 +10,38 @@ projects are MIT licensed; their language rules and test cases are the reference
 for this port.
 
 The examples below are independent snippets inside a function and assume
-imports of `errors`, `log`, and `junglerider/utils/n2words` where used.
+imports of `errors`, `log`, and `junglerider/utils/n2words` where used. Locale
+examples additionally need the corresponding locale package imported as shown
+above.
 
 ## Locales
 
-| Input language tag | Locale used |
-| --- | --- |
-| `de` or `de-DE` | German (Germany) |
-| `en` or `en-US` | English (USA) |
-| `es` or `es-ES` | Spanish (Spain) |
-| `fr` or `fr-FR` | French (France) |
-| `it` or `it-IT` | Italian (Italy) |
-| `ja` or `ja-JP` | Japanese (Japan) |
-| `ru` or `ru-RU` | Russian (Russia) |
-| `pt-BR` | Portuguese (Brazil) |
-| `pt-PT` | Portuguese (Portugal)|
-| `zh-Hans-CN` | Simplified Chinese |
-| `zh-Hant-TW` | Traditional Chinese |
+Import a locale package for its backend to register. A blank import is enough
+when the application only uses the shared `n2words` API:
+
+```go
+import (
+	"junglerider/utils/n2words"
+	_ "junglerider/utils/n2words/locales/de"
+)
+```
+
+Without the locale package import, requests for that locale return
+`n2words.ErrUnsupportedLanguage`. There is no all-locales package.
+
+| Input language tag | Locale used | Import path |
+| --- | --- | --- |
+| `de` or `de-DE` | German (Germany) | `junglerider/utils/n2words/locales/de` |
+| `en` or `en-US` | English (USA), built in | Not needed |
+| `es` or `es-ES` | Spanish (Spain) | `junglerider/utils/n2words/locales/es` |
+| `fr` or `fr-FR` | French (France) | `junglerider/utils/n2words/locales/fr` |
+| `it` or `it-IT` | Italian (Italy) | `junglerider/utils/n2words/locales/it` |
+| `ja` or `ja-JP` | Japanese (Japan) | `junglerider/utils/n2words/locales/ja` |
+| `ru` or `ru-RU` | Russian (Russia) | `junglerider/utils/n2words/locales/ru` |
+| `pt-BR` | Portuguese (Brazil) | `junglerider/utils/n2words/locales/ptbr` |
+| `pt-PT` | Portuguese (Portugal) | `junglerider/utils/n2words/locales/ptpt` |
+| `zh-Hans-CN` | Simplified Chinese | `junglerider/utils/n2words/locales/zhhanscn` |
+| `zh-Hant-TW` | Traditional Chinese | `junglerider/utils/n2words/locales/zhhanttw` |
 
 Language tags are case-insensitive and accept `_` in place of `-`. Portuguese
 and Chinese require an explicit variant because their scripts or numbering

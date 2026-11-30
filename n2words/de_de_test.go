@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"junglerider/utils/n2words"
+	_ "junglerider/utils/n2words/locales/de"
 )
 
 func TestGermanBackend(t *testing.T) {

@@ -1,4 +1,4 @@
-package n2words
+package zhhanscn
 
 import (
 	"fmt"
@@ -27,14 +27,14 @@ var (
 		thousand: "仟",
 	}
 	chineseSimplifiedBackend = languageBackend{
-		code:                "zh-Hans-CN",
-		cardinalMaxExponent: 16,
-		ordinalMaxExponent:  16,
-		currencyMaxExponent: 16,
-		defaultCurrency:     chineseSimplifiedDefaultCurrency,
-		cardinal:            chineseSimplifiedCardinal,
-		ordinal:             chineseSimplifiedOrdinal,
-		currency:            chineseSimplifiedCurrency,
+		Code:                "zh-Hans-CN",
+		CardinalMaxExponent: 16,
+		OrdinalMaxExponent:  16,
+		CurrencyMaxExponent: 16,
+		DefaultCurrency:     chineseSimplifiedDefaultCurrency,
+		Cardinal:            chineseSimplifiedCardinal,
+		Ordinal:             chineseSimplifiedOrdinal,
+		Currency:            chineseSimplifiedCurrency,
 	}
 )
 
@@ -51,15 +51,15 @@ func chineseSimplifiedCardinal(number decimalNumber, options Options) (string, e
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("负")
 	}
-	result.WriteString(chineseSimplifiedInteger(number.integer, formal))
-	if number.hasFraction {
+	result.WriteString(chineseSimplifiedInteger(number.Integer, formal))
+	if number.HasFraction {
 		result.WriteString("点")
 		numerals := chineseNumeralsFor(formal)
-		for i := 0; i < len(number.fraction); i++ {
-			result.WriteString(numerals.digits[number.fraction[i]-'0'])
+		for i := 0; i < len(number.Fraction); i++ {
+			result.WriteString(numerals.digits[number.Fraction[i]-'0'])
 		}
 	}
 	return result.String(), nil
@@ -73,7 +73,7 @@ func chineseSimplifiedOrdinal(number decimalNumber, options Options) (string, er
 	if err != nil {
 		return "", err
 	}
-	return "第" + chineseSimplifiedInteger(number.integer, formal), nil
+	return "第" + chineseSimplifiedInteger(number.Integer, formal), nil
 }
 
 func chineseSimplifiedCurrency(number decimalNumber, options Options) (string, error) {
@@ -86,21 +86,21 @@ func chineseSimplifiedCurrency(number decimalNumber, options Options) (string, e
 	}
 	code := currencyOption(options, chineseSimplifiedDefaultCurrency)
 	if code != "CNY" {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
-	minor := chineseHansMinorUnits(number.fraction)
-	yuan, jiao, fen := number.integer.Sign() > 0, minor/10, minor%10
+	minor := chineseHansMinorUnits(number.Fraction)
+	yuan, jiao, fen := number.Integer.Sign() > 0, minor/10, minor%10
 	numerals := chineseNumeralsFor(formal)
 	yuanWord := "元"
 	if formal {
 		yuanWord = "圆"
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("负")
 	}
 	if yuan {
-		result.WriteString(chineseSimplifiedInteger(number.integer, formal))
+		result.WriteString(chineseSimplifiedInteger(number.Integer, formal))
 		result.WriteString(yuanWord)
 	}
 	if jiao > 0 {

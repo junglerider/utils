@@ -1,4 +1,4 @@
-package n2words
+package engine
 
 import (
 	"fmt"
@@ -91,65 +91,65 @@ var englishCurrencies = map[string]currencyVocabulary{
 	"MAD": {"dirham", "dirhams", "centime", "centimes", 2},
 }
 
-var englishUSBackend = languageBackend{
-	code:                EnglishUS,
-	cardinalMaxExponent: 66,
-	ordinalMaxExponent:  66,
-	currencyMaxExponent: 66,
-	defaultCurrency:     defaultEnglishCurrency,
-	cardinal:            englishUSCardinal,
-	ordinal:             englishUSOrdinal,
-	currency:            englishUSCurrency,
+var englishUSBackend = Backend{
+	Code:                EnglishUS,
+	CardinalMaxExponent: 66,
+	OrdinalMaxExponent:  66,
+	CurrencyMaxExponent: 66,
+	DefaultCurrency:     defaultEnglishCurrency,
+	Cardinal:            englishUSCardinal,
+	Ordinal:             englishUSOrdinal,
+	Currency:            englishUSCurrency,
 }
 
-func englishUSCardinal(number decimalNumber, options Options) (string, error) {
-	if err := rejectUnknownOptions(options, "and", "hundred_pairing"); err != nil {
+func englishUSCardinal(number DecimalNumber, options Options) (string, error) {
+	if err := RejectUnknownOptions(options, "and", "hundred_pairing"); err != nil {
 		return "", err
 	}
-	useAnd, err := boolOption(options, "and", false)
+	useAnd, err := BoolOption(options, "and", false)
 	if err != nil {
 		return "", err
 	}
-	hundredPairing, err := boolOption(options, "hundred_pairing", false)
+	hundredPairing, err := BoolOption(options, "hundred_pairing", false)
 	if err != nil {
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("minus ")
 	}
-	result.WriteString(integerToWords(number.integer, hundredPairing, useAnd))
-	if number.hasFraction {
+	result.WriteString(integerToWords(number.Integer, hundredPairing, useAnd))
+	if number.HasFraction {
 		result.WriteString(" point ")
-		result.WriteString(decimalPartToWords(number.fraction, useAnd))
+		result.WriteString(decimalPartToWords(number.Fraction, useAnd))
 	}
 	return result.String(), nil
 }
 
-func englishUSOrdinal(number decimalNumber, options Options) (string, error) {
-	if err := rejectUnknownOptions(options); err != nil {
+func englishUSOrdinal(number DecimalNumber, options Options) (string, error) {
+	if err := RejectUnknownOptions(options); err != nil {
 		return "", err
 	}
-	return integerToOrdinal(number.integer), nil
+	return integerToOrdinal(number.Integer), nil
 }
 
-func englishUSCurrency(number decimalNumber, options Options) (string, error) {
-	if err := rejectUnknownOptions(options, "and", "currency"); err != nil {
+func englishUSCurrency(number DecimalNumber, options Options) (string, error) {
+	if err := RejectUnknownOptions(options, "and", "currency"); err != nil {
 		return "", err
 	}
-	useAnd, err := boolOption(options, "and", true)
+	useAnd, err := BoolOption(options, "and", true)
 	if err != nil {
 		return "", err
 	}
-	code := currencyOption(options, defaultEnglishCurrency)
+	code := CurrencyOption(options, defaultEnglishCurrency)
 	vocabulary, ok := englishCurrencies[code]
 	if !ok {
 		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
 	}
 
 	minor := uint64(0)
-	if number.hasFraction {
-		digits := number.fraction
+	if number.HasFraction {
+		digits := number.Fraction
 		if len(digits) > vocabulary.minorDigits {
 			digits = digits[:vocabulary.minorDigits]
 		}
@@ -160,16 +160,16 @@ func englishUSCurrency(number decimalNumber, options Options) (string, error) {
 	}
 
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("minus ")
 	}
-	if number.integer.Sign() != 0 || minor == 0 {
-		result.WriteString(integerToWords(number.integer, false, false))
+	if number.Integer.Sign() != 0 || minor == 0 {
+		result.WriteString(integerToWords(number.Integer, false, false))
 		result.WriteByte(' ')
-		result.WriteString(vocabulary.majorWord(number.integer))
+		result.WriteString(vocabulary.majorWord(number.Integer))
 	}
 	if minor > 0 {
-		if number.integer.Sign() > 0 {
+		if number.Integer.Sign() > 0 {
 			if useAnd {
 				result.WriteString(" and ")
 			} else {
@@ -253,7 +253,7 @@ func integerToWords(value *big.Int, hundredPairing, useAnd bool) string {
 }
 
 func buildLargeNumberWords(value *big.Int, useAnd bool) string {
-	groups := splitGroups(value)
+	groups := SplitGroups(value)
 	firstNonZero := -1
 	if useAnd {
 		for i, group := range groups {
@@ -304,7 +304,7 @@ func decimalPartToWords(value string, useAnd bool) string {
 		if result.Len() > 0 {
 			result.WriteByte(' ')
 		}
-		result.WriteString(integerToWords(integerFromDigits(value[zeros:]), false, useAnd))
+		result.WriteString(integerToWords(IntegerFromDigits(value[zeros:]), false, useAnd))
 	}
 	return result.String()
 }
@@ -335,7 +335,7 @@ func buildOrdinalSegment(n uint32) string {
 }
 
 func integerToOrdinal(value *big.Int) string {
-	groups := splitGroups(value)
+	groups := SplitGroups(value)
 	lowestNonZero := 0
 	for i, group := range groups {
 		if group != 0 {

@@ -1,4 +1,4 @@
-package n2words
+package es
 
 import (
 	"fmt"
@@ -7,14 +7,14 @@ import (
 )
 
 var spanishESBackend = languageBackend{
-	code:                "es-ES",
-	cardinalMaxExponent: 30,
-	ordinalMaxExponent:  9,
-	currencyMaxExponent: 30,
-	defaultCurrency:     "EUR",
-	cardinal:            spanishESCardinal,
-	ordinal:             spanishESOrdinal,
-	currency:            spanishESCurrency,
+	Code:                "es-ES",
+	CardinalMaxExponent: 30,
+	OrdinalMaxExponent:  9,
+	CurrencyMaxExponent: 30,
+	DefaultCurrency:     "EUR",
+	Cardinal:            spanishESCardinal,
+	Ordinal:             spanishESOrdinal,
+	Currency:            spanishESCurrency,
 }
 
 func init() {
@@ -58,13 +58,13 @@ func spanishESCardinal(number decimalNumber, options Options) (string, error) {
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("menos ")
 	}
-	result.WriteString(esIntegerWords(number.integer, feminine, false))
-	if number.hasFraction {
+	result.WriteString(esIntegerWords(number.Integer, feminine, false))
+	if number.HasFraction {
 		result.WriteString(" punto ")
-		result.WriteString(esDecimalWords(number.fraction, feminine))
+		result.WriteString(esDecimalWords(number.Fraction, feminine))
 	}
 	return result.String(), nil
 }
@@ -80,7 +80,7 @@ func spanishGenderOption(options Options) (bool, error) {
 	case "feminine":
 		return true, nil
 	default:
-		return false, fmt.Errorf("%w: gender must be masculine or feminine, got %q", ErrInvalidOption, value)
+		return false, fmt.Errorf("%w: gender must be masculine or feminine, got %q", errInvalidOption, value)
 	}
 }
 
@@ -206,7 +206,7 @@ func spanishESOrdinal(number decimalNumber, options Options) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return esIntegerOrdinal(number.integer.Uint64(), feminine), nil
+	return esIntegerOrdinal(number.Integer.Uint64(), feminine), nil
 }
 
 func esOrdinalSegment(n uint32, feminine bool) string {
@@ -330,20 +330,20 @@ func spanishESCurrency(number decimalNumber, options Options) (string, error) {
 	code := currencyOption(options, "EUR")
 	words, ok := spanishESCurrencies[code]
 	if !ok {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
 	minor := europeanCurrencyMinorUnits(number, words.minorDigits)
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("menos ")
 	}
-	if number.integer.Sign() != 0 || minor == 0 {
-		if number.integer.Cmp(big.NewInt(1)) == 0 {
+	if number.Integer.Sign() != 0 || minor == 0 {
+		if number.Integer.Cmp(big.NewInt(1)) == 0 {
 			result.WriteString("un ")
 			result.WriteString(words.majorSingular)
 		} else {
-			result.WriteString(esIntegerWords(number.integer, false, true))
-			if esIsRoundMillion(number.integer) {
+			result.WriteString(esIntegerWords(number.Integer, false, true))
+			if esIsRoundMillion(number.Integer) {
 				result.WriteString(" de ")
 			} else {
 				result.WriteByte(' ')
@@ -352,7 +352,7 @@ func spanishESCurrency(number decimalNumber, options Options) (string, error) {
 		}
 	}
 	if minor > 0 {
-		if number.integer.Sign() != 0 {
+		if number.Integer.Sign() != 0 {
 			if useAnd {
 				result.WriteString(" con ")
 			} else {
@@ -369,22 +369,6 @@ func spanishESCurrency(number decimalNumber, options Options) (string, error) {
 		}
 	}
 	return result.String(), nil
-}
-
-func europeanCurrencyMinorUnits(number decimalNumber, digits int) uint64 {
-	if !number.hasFraction {
-		return 0
-	}
-	fraction := number.fraction
-	if len(fraction) > digits {
-		fraction = fraction[:digits]
-	}
-	fraction += strings.Repeat("0", digits-len(fraction))
-	var minor uint64
-	for i := 0; i < len(fraction); i++ {
-		minor = minor*10 + uint64(fraction[i]-'0')
-	}
-	return minor
 }
 
 func esIsRoundMillion(n *big.Int) bool {

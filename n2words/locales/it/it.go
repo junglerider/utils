@@ -1,4 +1,4 @@
-package n2words
+package it
 
 import (
 	"fmt"
@@ -7,14 +7,14 @@ import (
 )
 
 var italianITBackend = languageBackend{
-	code:                "it-IT",
-	cardinalMaxExponent: 66,
-	ordinalMaxExponent:  66,
-	currencyMaxExponent: 66,
-	defaultCurrency:     "EUR",
-	cardinal:            italianITCardinal,
-	ordinal:             italianITOrdinal,
-	currency:            italianITCurrency,
+	Code:                "it-IT",
+	CardinalMaxExponent: 66,
+	OrdinalMaxExponent:  66,
+	CurrencyMaxExponent: 66,
+	DefaultCurrency:     "EUR",
+	Cardinal:            italianITCardinal,
+	Ordinal:             italianITOrdinal,
+	Currency:            italianITCurrency,
 }
 
 func init() {
@@ -51,13 +51,13 @@ func italianITCardinal(number decimalNumber, options Options) (string, error) {
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("meno ")
 	}
-	result.WriteString(itIntegerWords(number.integer))
-	if number.hasFraction {
+	result.WriteString(itIntegerWords(number.Integer))
+	if number.HasFraction {
 		result.WriteString(" virgola ")
-		result.WriteString(itDecimalWords(number.fraction))
+		result.WriteString(itDecimalWords(number.Fraction))
 	}
 	return result.String(), nil
 }
@@ -194,15 +194,15 @@ func italianITOrdinal(number decimalNumber, options Options) (string, error) {
 	if err := rejectUnknownOptions(options); err != nil {
 		return "", err
 	}
-	if number.integer.IsUint64() && number.integer.Uint64() <= 10 {
-		return itOrdinalSmall[number.integer.Uint64()], nil
+	if number.Integer.IsUint64() && number.Integer.Uint64() <= 10 {
+		return itOrdinalSmall[number.Integer.Uint64()], nil
 	}
 	million := big.NewInt(1_000_000)
-	if new(big.Int).Mod(new(big.Int).Set(number.integer), million).Sign() == 0 &&
-		number.integer.Cmp(million) >= 0 {
-		return itScaleOrdinal(number.integer), nil
+	if new(big.Int).Mod(new(big.Int).Set(number.Integer), million).Sign() == 0 &&
+		number.Integer.Cmp(million) >= 0 {
+		return itScaleOrdinal(number.Integer), nil
 	}
-	return itCardinalToOrdinal(itIntegerWords(number.integer)), nil
+	return itCardinalToOrdinal(itIntegerWords(number.Integer)), nil
 }
 
 func itCardinalToOrdinal(cardinal string) string {
@@ -268,28 +268,28 @@ func italianITCurrency(number decimalNumber, options Options) (string, error) {
 	}
 	code := currencyOption(options, "EUR")
 	if code != "EUR" {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
 	minor := europeanCurrencyMinorUnits(number, 2)
 
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("meno ")
 	}
-	if number.integer.Sign() != 0 || minor == 0 {
-		major := itIntegerWords(number.integer)
-		if number.integer.Cmp(big.NewInt(1)) == 0 {
+	if number.Integer.Sign() != 0 || minor == 0 {
+		major := itIntegerWords(number.Integer)
+		if number.Integer.Cmp(big.NewInt(1)) == 0 {
 			major = "un"
 		}
 		result.WriteString(major)
-		if itIsRoundMillion(number.integer) {
+		if itIsRoundMillion(number.Integer) {
 			result.WriteString(" di euro")
 		} else {
 			result.WriteString(" euro")
 		}
 	}
 	if minor > 0 {
-		if number.integer.Sign() > 0 {
+		if number.Integer.Sign() > 0 {
 			if useAnd {
 				result.WriteString(" e ")
 			} else {

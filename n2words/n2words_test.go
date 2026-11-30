@@ -6,6 +6,16 @@ import (
 	"testing"
 
 	"junglerider/utils/n2words"
+	_ "junglerider/utils/n2words/locales/de"
+	_ "junglerider/utils/n2words/locales/es"
+	_ "junglerider/utils/n2words/locales/fr"
+	_ "junglerider/utils/n2words/locales/it"
+	_ "junglerider/utils/n2words/locales/ja"
+	_ "junglerider/utils/n2words/locales/ptbr"
+	_ "junglerider/utils/n2words/locales/ptpt"
+	_ "junglerider/utils/n2words/locales/ru"
+	_ "junglerider/utils/n2words/locales/zhhanscn"
+	_ "junglerider/utils/n2words/locales/zhhanttw"
 )
 
 func TestCardinal(t *testing.T) {

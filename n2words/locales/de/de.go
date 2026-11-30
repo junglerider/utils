@@ -1,4 +1,4 @@
-package n2words
+package de
 
 import (
 	"fmt"
@@ -50,14 +50,14 @@ var germanOrdinalTeens = [...]string{"zehnte", "elfte", "zwölfte", "dreizehnte"
 var germanOrdinalTens = [...]string{"", "", "zwanzigste", "dreißigste", "vierzigste", "fünfzigste", "sechzigste", "siebzigste", "achtzigste", "neunzigste"}
 
 var germanBackend = languageBackend{
-	code:                "de-DE",
-	cardinalMaxExponent: 30,
-	ordinalMaxExponent:  30,
-	currencyMaxExponent: 30,
-	defaultCurrency:     "EUR",
-	cardinal:            germanCardinal,
-	ordinal:             germanOrdinal,
-	currency:            germanCurrency,
+	Code:                "de-DE",
+	CardinalMaxExponent: 30,
+	OrdinalMaxExponent:  30,
+	CurrencyMaxExponent: 30,
+	DefaultCurrency:     "EUR",
+	Cardinal:            germanCardinal,
+	Ordinal:             germanOrdinal,
+	Currency:            germanCurrency,
 }
 
 func init() {
@@ -186,13 +186,13 @@ func germanCardinal(number decimalNumber, options Options) (string, error) {
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("minus ")
 	}
-	result.WriteString(germanIntegerWords(number.integer))
-	if number.hasFraction {
+	result.WriteString(germanIntegerWords(number.Integer))
+	if number.HasFraction {
 		result.WriteString(" komma ")
-		result.WriteString(germanDecimalWords(number.fraction))
+		result.WriteString(germanDecimalWords(number.Fraction))
 	}
 	return result.String(), nil
 }
@@ -288,7 +288,7 @@ func germanOrdinal(number decimalNumber, options Options) (string, error) {
 	if err := rejectUnknownOptions(options); err != nil {
 		return "", err
 	}
-	return germanOrdinalWords(number.integer), nil
+	return germanOrdinalWords(number.Integer), nil
 }
 
 func germanCountBeforeNoun(value *big.Int) string {
@@ -321,12 +321,12 @@ func germanCurrency(number decimalNumber, options Options) (string, error) {
 	}
 	code := currencyOption(options, "EUR")
 	if code != "EUR" {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
 
 	minor := uint64(0)
-	if number.hasFraction {
-		digits := number.fraction
+	if number.HasFraction {
+		digits := number.Fraction
 		if len(digits) > 2 {
 			digits = digits[:2]
 		}
@@ -334,15 +334,15 @@ func germanCurrency(number decimalNumber, options Options) (string, error) {
 		minor = uint64(digits[0]-'0')*10 + uint64(digits[1]-'0')
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("minus ")
 	}
-	if number.integer.Sign() != 0 || minor == 0 {
-		result.WriteString(germanCountBeforeNoun(number.integer))
+	if number.Integer.Sign() != 0 || minor == 0 {
+		result.WriteString(germanCountBeforeNoun(number.Integer))
 		result.WriteString(" Euro")
 	}
 	if minor > 0 {
-		if number.integer.Sign() != 0 {
+		if number.Integer.Sign() != 0 {
 			if useAnd {
 				result.WriteString(" und ")
 			} else {

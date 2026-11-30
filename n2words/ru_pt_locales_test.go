@@ -5,6 +5,9 @@ import (
 	"testing"
 
 	"junglerider/utils/n2words"
+	_ "junglerider/utils/n2words/locales/ptbr"
+	_ "junglerider/utils/n2words/locales/ptpt"
+	_ "junglerider/utils/n2words/locales/ru"
 )
 
 func TestRussianLocaleForms(t *testing.T) {

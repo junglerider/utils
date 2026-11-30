@@ -1,4 +1,4 @@
-package n2words
+package fr
 
 import (
 	"fmt"
@@ -7,14 +7,14 @@ import (
 )
 
 var frenchFRBackend = languageBackend{
-	code:                "fr-FR",
-	cardinalMaxExponent: 30,
-	ordinalMaxExponent:  30,
-	currencyMaxExponent: 30,
-	defaultCurrency:     "EUR",
-	cardinal:            frenchFRCardinal,
-	ordinal:             frenchFROrdinal,
-	currency:            frenchFRCurrency,
+	Code:                "fr-FR",
+	CardinalMaxExponent: 30,
+	OrdinalMaxExponent:  30,
+	CurrencyMaxExponent: 30,
+	DefaultCurrency:     "EUR",
+	Cardinal:            frenchFRCardinal,
+	Ordinal:             frenchFROrdinal,
+	Currency:            frenchFRCurrency,
 }
 
 func init() {
@@ -205,16 +205,16 @@ func frenchFRCardinal(number decimalNumber, options Options) (string, error) {
 		separator = "-"
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("moins")
 		result.WriteString(separator)
 	}
-	result.WriteString(frIntegerWords(number.integer, withHyphen, hundredPairing))
-	if number.hasFraction {
+	result.WriteString(frIntegerWords(number.Integer, withHyphen, hundredPairing))
+	if number.HasFraction {
 		result.WriteString(separator)
 		result.WriteString("virgule")
 		result.WriteString(separator)
-		result.WriteString(frDecimalWords(number.fraction, withHyphen))
+		result.WriteString(frDecimalWords(number.Fraction, withHyphen))
 	}
 	return result.String(), nil
 }
@@ -257,10 +257,10 @@ func frenchFROrdinal(number decimalNumber, options Options) (string, error) {
 	if err := rejectUnknownOptions(options); err != nil {
 		return "", err
 	}
-	if number.integer.Cmp(big.NewInt(1)) == 0 {
+	if number.Integer.Cmp(big.NewInt(1)) == 0 {
 		return "premier", nil
 	}
-	cardinal := frIntegerWords(number.integer, false, false)
+	cardinal := frIntegerWords(number.Integer, false, false)
 	if rest, ok := strings.CutPrefix(cardinal, "un "); ok && !strings.Contains(rest, " ") {
 		return frCardinalToOrdinal(rest), nil
 	}
@@ -290,20 +290,20 @@ func frenchFRCurrency(number decimalNumber, options Options) (string, error) {
 	code := currencyOption(options, "EUR")
 	words, ok := frenchFRCurrencies[code]
 	if !ok {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
 	minor := europeanCurrencyMinorUnits(number, words.minorDigits)
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("moins ")
 	}
-	if number.integer.Sign() != 0 || minor == 0 {
-		result.WriteString(frIntegerWords(number.integer, false, false))
+	if number.Integer.Sign() != 0 || minor == 0 {
+		result.WriteString(frIntegerWords(number.Integer, false, false))
 		unit := words.majorPlural
-		if number.integer.Cmp(big.NewInt(1)) <= 0 {
+		if number.Integer.Cmp(big.NewInt(1)) <= 0 {
 			unit = words.majorSingular
 		}
-		if frIsRoundMillion(number.integer) {
+		if frIsRoundMillion(number.Integer) {
 			if strings.ContainsRune("aeiouéèê", rune(unit[0])) {
 				result.WriteString(" d'")
 			} else {
@@ -315,7 +315,7 @@ func frenchFRCurrency(number decimalNumber, options Options) (string, error) {
 		result.WriteString(unit)
 	}
 	if minor > 0 {
-		if number.integer.Sign() != 0 {
+		if number.Integer.Sign() != 0 {
 			if useAnd {
 				result.WriteString(" et ")
 			} else {

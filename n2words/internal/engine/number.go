@@ -1,4 +1,4 @@
-package n2words
+package engine
 
 import (
 	"fmt"
@@ -9,18 +9,19 @@ import (
 
 const maxExponent = 10_000
 
-type decimalNumber struct {
-	negative    bool
-	integer     *big.Int
-	fraction    string
-	hasFraction bool
+// DecimalNumber is the exact decimal representation passed to language backends.
+type DecimalNumber struct {
+	Negative    bool
+	Integer     *big.Int
+	Fraction    string
+	HasFraction bool
 }
 
-func parseDecimal(value string) (decimalNumber, error) {
+func parseDecimal(value string) (DecimalNumber, error) {
 	original := value
 	text := strings.TrimSpace(value)
 	if text == "" {
-		return decimalNumber{}, invalidNumber(original)
+		return DecimalNumber{}, invalidNumber(original)
 	}
 
 	negative := false
@@ -32,19 +33,19 @@ func parseDecimal(value string) (decimalNumber, error) {
 		text = text[1:]
 	}
 	if text == "" {
-		return decimalNumber{}, invalidNumber(original)
+		return DecimalNumber{}, invalidNumber(original)
 	}
 
 	mantissa := text
 	exponent := int64(0)
 	if i := strings.IndexAny(text, "eE"); i >= 0 {
 		if strings.ContainsAny(text[i+1:], "eE") {
-			return decimalNumber{}, invalidNumber(original)
+			return DecimalNumber{}, invalidNumber(original)
 		}
 		mantissa = text[:i]
 		exponentText := text[i+1:]
 		if exponentText == "" {
-			return decimalNumber{}, invalidNumber(original)
+			return DecimalNumber{}, invalidNumber(original)
 		}
 		exponentSign := int64(1)
 		if exponentText[0] == '+' || exponentText[0] == '-' {
@@ -54,35 +55,35 @@ func parseDecimal(value string) (decimalNumber, error) {
 			exponentText = exponentText[1:]
 		}
 		if exponentText == "" || !asciiDigits(exponentText) {
-			return decimalNumber{}, invalidNumber(original)
+			return DecimalNumber{}, invalidNumber(original)
 		}
 		exponentText = strings.TrimLeft(exponentText, "0")
 		if exponentText == "" {
 			exponent = 0
 		} else {
 			if len(exponentText) > 5 {
-				return decimalNumber{}, fmt.Errorf("%w: exponent too large in %q", ErrInvalidNumber, original)
+				return DecimalNumber{}, fmt.Errorf("%w: exponent too large in %q", ErrInvalidNumber, original)
 			}
 			magnitude, err := strconv.ParseInt(exponentText, 10, 64)
 			if err != nil || magnitude > maxExponent {
-				return decimalNumber{}, fmt.Errorf("%w: exponent too large in %q", ErrInvalidNumber, original)
+				return DecimalNumber{}, fmt.Errorf("%w: exponent too large in %q", ErrInvalidNumber, original)
 			}
 			exponent = exponentSign * magnitude
 		}
 	}
 
 	if strings.Count(mantissa, ".") > 1 {
-		return decimalNumber{}, invalidNumber(original)
+		return DecimalNumber{}, invalidNumber(original)
 	}
 	integerDigits, fractionDigits, hasDot := strings.Cut(mantissa, ".")
 	if !asciiDigits(integerDigits) && integerDigits != "" {
-		return decimalNumber{}, invalidNumber(original)
+		return DecimalNumber{}, invalidNumber(original)
 	}
 	if !asciiDigits(fractionDigits) && fractionDigits != "" {
-		return decimalNumber{}, invalidNumber(original)
+		return DecimalNumber{}, invalidNumber(original)
 	}
 	if integerDigits == "" && (!hasDot || fractionDigits == "") {
-		return decimalNumber{}, invalidNumber(original)
+		return DecimalNumber{}, invalidNumber(original)
 	}
 
 	hasFraction := hasDot && fractionDigits != ""
@@ -94,16 +95,16 @@ func parseDecimal(value string) (decimalNumber, error) {
 	if integerDigits == "" {
 		integer.SetInt64(0)
 	} else if _, ok := integer.SetString(integerDigits, 10); !ok {
-		return decimalNumber{}, invalidNumber(original)
+		return DecimalNumber{}, invalidNumber(original)
 	}
 	if !hasFraction {
 		fractionDigits = ""
 	}
-	return decimalNumber{
-		negative:    negative,
-		integer:     integer,
-		fraction:    fractionDigits,
-		hasFraction: hasFraction,
+	return DecimalNumber{
+		Negative:    negative,
+		Integer:     integer,
+		Fraction:    fractionDigits,
+		HasFraction: hasFraction,
 	}, nil
 }
 
@@ -136,7 +137,8 @@ func invalidNumber(value string) error {
 	return fmt.Errorf("%w: %q", ErrInvalidNumber, value)
 }
 
-func integerFromDigits(value string) *big.Int {
+// IntegerFromDigits converts a nonempty string of decimal digits to a big integer.
+func IntegerFromDigits(value string) *big.Int {
 	n := new(big.Int)
 	if value == "" {
 		return n
@@ -145,7 +147,8 @@ func integerFromDigits(value string) *big.Int {
 	return n
 }
 
-func splitGroups(value *big.Int) []uint32 {
+// SplitGroups splits a nonnegative integer into base-1000 groups.
+func SplitGroups(value *big.Int) []uint32 {
 	if value.Sign() == 0 {
 		return nil
 	}

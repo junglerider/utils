@@ -1,4 +1,4 @@
-package n2words
+package ptbr
 
 import (
 	"fmt"
@@ -21,14 +21,14 @@ var portugueseBROrdinalScales = [...]string{"", "milésimo", "milionésimo", "bi
 const portugueseBRDefaultCurrency = "BRL"
 
 var portugueseBRBackend = languageBackend{
-	code:                "pt-BR",
-	cardinalMaxExponent: 27,
-	ordinalMaxExponent:  24,
-	currencyMaxExponent: 27,
-	defaultCurrency:     portugueseBRDefaultCurrency,
-	cardinal:            portugueseBRCardinal,
-	ordinal:             portugueseBROrdinal,
-	currency:            portugueseBRCurrency,
+	Code:                "pt-BR",
+	CardinalMaxExponent: 27,
+	OrdinalMaxExponent:  24,
+	CurrencyMaxExponent: 27,
+	DefaultCurrency:     portugueseBRDefaultCurrency,
+	Cardinal:            portugueseBRCardinal,
+	Ordinal:             portugueseBROrdinal,
+	Currency:            portugueseBRCurrency,
 }
 
 func init() { registerBackend(portugueseBRBackend) }
@@ -172,13 +172,13 @@ func portugueseBRCardinal(number decimalNumber, options Options) (string, error)
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("menos ")
 	}
-	result.WriteString(portugueseBRIntegerWords(number.integer))
-	if number.hasFraction {
+	result.WriteString(portugueseBRIntegerWords(number.Integer))
+	if number.HasFraction {
 		result.WriteString(" vírgula ")
-		result.WriteString(portugueseDecimalWords(number.fraction, portugueseBRIntegerWords))
+		result.WriteString(portugueseDecimalWords(number.Fraction, portugueseBRIntegerWords))
 	}
 	return result.String(), nil
 }
@@ -210,7 +210,7 @@ func portugueseBROrdinal(number decimalNumber, options Options) (string, error) 
 	if err := rejectUnknownOptions(options); err != nil {
 		return "", err
 	}
-	n := number.integer
+	n := number.Integer
 	groups := splitGroups(n)
 	if len(groups) == 1 && groups[0] < 1000 {
 		return portugueseBROrdinalSegment(groups[0]), nil
@@ -277,34 +277,34 @@ func portugueseBRCurrency(number decimalNumber, options Options) (string, error)
 	code := currencyOption(options, portugueseBRDefaultCurrency)
 	vocab, ok := portugueseBRCurrencies[code]
 	if !ok {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
 	minor := currencyMinor(number, vocab.digits)
 	if !vocab.hasMinor && minor != 0 {
-		return "", fmt.Errorf("%w: %s has no minor unit", ErrInvalidOption, code)
+		return "", fmt.Errorf("%w: %s has no minor unit", errInvalidOption, code)
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("menos ")
 	}
-	if number.integer.Sign() != 0 || minor == 0 {
-		if number.integer.Sign() == 0 {
+	if number.Integer.Sign() != 0 || minor == 0 {
+		if number.Integer.Sign() == 0 {
 			result.WriteString("zero ")
 		} else {
-			result.WriteString(portugueseBRIntegerWords(number.integer))
+			result.WriteString(portugueseBRIntegerWords(number.Integer))
 			result.WriteByte(' ')
-			if isPortugueseRoundMillion(number.integer) {
+			if isPortugueseRoundMillion(number.Integer) {
 				result.WriteString("de ")
 			}
 		}
-		if number.integer.Cmp(big.NewInt(1)) == 0 {
+		if number.Integer.Cmp(big.NewInt(1)) == 0 {
 			result.WriteString(vocab.majorOne)
 		} else {
 			result.WriteString(vocab.majorMany)
 		}
 	}
 	if minor > 0 {
-		if number.integer.Sign() != 0 {
+		if number.Integer.Sign() != 0 {
 			if useAnd {
 				result.WriteString(" e ")
 			} else {
@@ -324,20 +324,4 @@ func portugueseBRCurrency(number decimalNumber, options Options) (string, error)
 
 func isPortugueseRoundMillion(n *big.Int) bool {
 	return n.Cmp(big.NewInt(1_000_000)) >= 0 && new(big.Int).Mod(n, big.NewInt(1_000_000)).Sign() == 0
-}
-
-func currencyMinor(number decimalNumber, digits int) uint64 {
-	if digits == 0 || !number.hasFraction {
-		return 0
-	}
-	fraction := number.fraction
-	if len(fraction) > digits {
-		fraction = fraction[:digits]
-	}
-	fraction += strings.Repeat("0", digits-len(fraction))
-	var minor uint64
-	for i := 0; i < len(fraction); i++ {
-		minor = minor*10 + uint64(fraction[i]-'0')
-	}
-	return minor
 }

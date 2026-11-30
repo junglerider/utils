@@ -4,6 +4,10 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	_ "junglerider/utils/n2words/locales/ja"
+	_ "junglerider/utils/n2words/locales/zhhanscn"
+	_ "junglerider/utils/n2words/locales/zhhanttw"
 )
 
 func TestJapaneseBackend(t *testing.T) {

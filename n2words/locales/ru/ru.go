@@ -1,4 +1,4 @@
-package n2words
+package ru
 
 import (
 	"fmt"
@@ -31,14 +31,14 @@ var russianOrdinalScales = [...]string{"тысячный", "миллионный
 var russianThousandPrefixes = [...]string{"", "", "двух", "трёх", "четырёх", "пяти", "шести", "семи", "восьми", "девяти"}
 
 var russianBackend = languageBackend{
-	code:                "ru-RU",
-	cardinalMaxExponent: 33,
-	ordinalMaxExponent:  33,
-	currencyMaxExponent: 33,
-	defaultCurrency:     russianDefaultCurrency,
-	cardinal:            russianCardinal,
-	ordinal:             russianOrdinal,
-	currency:            russianCurrency,
+	Code:                "ru-RU",
+	CardinalMaxExponent: 33,
+	OrdinalMaxExponent:  33,
+	CurrencyMaxExponent: 33,
+	DefaultCurrency:     russianDefaultCurrency,
+	Cardinal:            russianCardinal,
+	Ordinal:             russianOrdinal,
+	Currency:            russianCurrency,
 }
 
 const russianDefaultCurrency = "RUB"
@@ -137,17 +137,17 @@ func russianCardinal(number decimalNumber, options Options) (string, error) {
 		gender = "masculine"
 	}
 	if gender != "masculine" && gender != "feminine" {
-		return "", fmt.Errorf("%w: gender must be masculine or feminine, got %q", ErrInvalidOption, options["gender"])
+		return "", fmt.Errorf("%w: gender must be masculine or feminine, got %q", errInvalidOption, options["gender"])
 	}
 	feminine := gender == "feminine"
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("минус ")
 	}
-	result.WriteString(russianIntegerWords(number.integer, feminine))
-	if number.hasFraction {
+	result.WriteString(russianIntegerWords(number.Integer, feminine))
+	if number.HasFraction {
 		result.WriteString(" запятая ")
-		result.WriteString(russianDecimalWords(number.fraction, feminine))
+		result.WriteString(russianDecimalWords(number.Fraction, feminine))
 	}
 	return result.String(), nil
 }
@@ -178,7 +178,7 @@ func russianOrdinalSegment(n uint32) string {
 }
 
 func russianOrdinal(number decimalNumber, _ Options) (string, error) {
-	n := number.integer
+	n := number.Integer
 	groups := splitGroups(n)
 	if len(groups) == 1 {
 		return russianOrdinalSegment(groups[0]), nil
@@ -233,7 +233,7 @@ func russianCurrency(number decimalNumber, options Options) (string, error) {
 	}
 	code := currencyOption(options, russianDefaultCurrency)
 	if code != "RUB" {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
 	useAnd, err := boolOption(options, "and", true)
 	if err != nil {
@@ -241,16 +241,16 @@ func russianCurrency(number decimalNumber, options Options) (string, error) {
 	}
 	minor := currencyMinor(number, 2)
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("минус ")
 	}
-	if number.integer.Sign() != 0 || minor == 0 {
-		result.WriteString(russianIntegerWords(number.integer, false))
+	if number.Integer.Sign() != 0 || minor == 0 {
+		result.WriteString(russianIntegerWords(number.Integer, false))
 		result.WriteByte(' ')
-		result.WriteString([]string{"рубль", "рубля", "рублей"}[russianPluralIndexBig(number.integer)])
+		result.WriteString([]string{"рубль", "рубля", "рублей"}[russianPluralIndexBig(number.Integer)])
 	}
 	if minor > 0 {
-		if number.integer.Sign() != 0 {
+		if number.Integer.Sign() != 0 {
 			if useAnd {
 				result.WriteString(" и ")
 			} else {

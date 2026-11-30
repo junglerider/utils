@@ -1,4 +1,4 @@
-package n2words
+package zhhanttw
 
 import (
 	"fmt"
@@ -14,14 +14,14 @@ type zhHantNumerals struct {
 const chineseTraditionalDefaultCurrency = "TWD"
 
 var chineseTraditionalBackend = languageBackend{
-	code:                "zh-Hant-TW",
-	cardinalMaxExponent: 16,
-	ordinalMaxExponent:  16,
-	currencyMaxExponent: 16,
-	defaultCurrency:     chineseTraditionalDefaultCurrency,
-	cardinal:            chineseTraditionalCardinal,
-	ordinal:             chineseTraditionalOrdinal,
-	currency:            chineseTraditionalCurrency,
+	Code:                "zh-Hant-TW",
+	CardinalMaxExponent: 16,
+	OrdinalMaxExponent:  16,
+	CurrencyMaxExponent: 16,
+	DefaultCurrency:     chineseTraditionalDefaultCurrency,
+	Cardinal:            chineseTraditionalCardinal,
+	Ordinal:             chineseTraditionalOrdinal,
+	Currency:            chineseTraditionalCurrency,
 }
 
 func init() {
@@ -37,15 +37,15 @@ func chineseTraditionalCardinal(number decimalNumber, options Options) (string, 
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("負")
 	}
-	result.WriteString(chineseTraditionalInteger(number.integer, formal))
-	if number.hasFraction {
+	result.WriteString(chineseTraditionalInteger(number.Integer, formal))
+	if number.HasFraction {
 		result.WriteString("點")
 		numerals := chineseNumeralsForTraditional(formal)
-		for i := 0; i < len(number.fraction); i++ {
-			result.WriteString(numerals.digits[number.fraction[i]-'0'])
+		for i := 0; i < len(number.Fraction); i++ {
+			result.WriteString(numerals.digits[number.Fraction[i]-'0'])
 		}
 	}
 	return result.String(), nil
@@ -59,7 +59,7 @@ func chineseTraditionalOrdinal(number decimalNumber, options Options) (string, e
 	if err != nil {
 		return "", err
 	}
-	return "第" + chineseTraditionalInteger(number.integer, formal), nil
+	return "第" + chineseTraditionalInteger(number.Integer, formal), nil
 }
 
 func chineseTraditionalCurrency(number decimalNumber, options Options) (string, error) {
@@ -72,21 +72,21 @@ func chineseTraditionalCurrency(number decimalNumber, options Options) (string, 
 	}
 	code := currencyOption(options, chineseTraditionalDefaultCurrency)
 	if code != "TWD" {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
-	minor := chineseHantMinorUnits(number.fraction)
-	yuan, jiao, fen := number.integer.Sign() > 0, minor/10, minor%10
+	minor := chineseHantMinorUnits(number.Fraction)
+	yuan, jiao, fen := number.Integer.Sign() > 0, minor/10, minor%10
 	numerals := chineseNumeralsForTraditional(formal)
 	yuanWord := "元"
 	if formal {
 		yuanWord = "圓"
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("負")
 	}
 	if yuan || (jiao == 0 && fen == 0) {
-		result.WriteString(chineseTraditionalInteger(number.integer, formal))
+		result.WriteString(chineseTraditionalInteger(number.Integer, formal))
 		result.WriteString(yuanWord)
 	}
 	if jiao > 0 {

@@ -1,4 +1,4 @@
-package n2words
+package ptpt
 
 import (
 	"fmt"
@@ -21,14 +21,14 @@ var portuguesePTOrdinalScales = [...]string{"", "milésimo", "milionésimo", "mi
 const portuguesePTDefaultCurrency = "EUR"
 
 var portuguesePTBackend = languageBackend{
-	code:                "pt-PT",
-	cardinalMaxExponent: 30,
-	ordinalMaxExponent:  21,
-	currencyMaxExponent: 30,
-	defaultCurrency:     portuguesePTDefaultCurrency,
-	cardinal:            portuguesePTCardinal,
-	ordinal:             portuguesePTOrdinal,
-	currency:            portuguesePTCurrency,
+	Code:                "pt-PT",
+	CardinalMaxExponent: 30,
+	OrdinalMaxExponent:  21,
+	CurrencyMaxExponent: 30,
+	DefaultCurrency:     portuguesePTDefaultCurrency,
+	Cardinal:            portuguesePTCardinal,
+	Ordinal:             portuguesePTOrdinal,
+	Currency:            portuguesePTCurrency,
 }
 
 func init() { registerBackend(portuguesePTBackend) }
@@ -164,18 +164,38 @@ func portuguesePTIntegerWords(n *big.Int) string {
 	return result.String()
 }
 
+func portugueseDecimalWords(digits string, toWords func(*big.Int) string) string {
+	zeros := 0
+	for zeros < len(digits) && digits[zeros] == '0' {
+		zeros++
+	}
+	parts := make([]string, 0, zeros+1)
+	for i := 0; i < zeros; i++ {
+		parts = append(parts, "zero")
+	}
+	if zeros < len(digits) {
+		parts = append(parts, toWords(integerFromDigits(digits[zeros:])))
+	}
+	return strings.Join(parts, " ")
+}
+
+func isPortugueseRoundMillion(n *big.Int) bool {
+	million := big.NewInt(1_000_000)
+	return n.Cmp(million) >= 0 && new(big.Int).Mod(n, million).Sign() == 0
+}
+
 func portuguesePTCardinal(number decimalNumber, options Options) (string, error) {
 	if err := rejectUnknownOptions(options); err != nil {
 		return "", err
 	}
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("menos ")
 	}
-	result.WriteString(portuguesePTIntegerWords(number.integer))
-	if number.hasFraction {
+	result.WriteString(portuguesePTIntegerWords(number.Integer))
+	if number.HasFraction {
 		result.WriteString(" vírgula ")
-		result.WriteString(portugueseDecimalWords(number.fraction, portuguesePTIntegerWords))
+		result.WriteString(portugueseDecimalWords(number.Fraction, portuguesePTIntegerWords))
 	}
 	return result.String(), nil
 }
@@ -222,7 +242,7 @@ func portuguesePTOrdinal(number decimalNumber, options Options) (string, error) 
 	if err := rejectUnknownOptions(options); err != nil {
 		return "", err
 	}
-	n := number.integer
+	n := number.Integer
 	groups := splitGroups(n)
 	if len(groups) == 1 && groups[0] < 1000 {
 		return portuguesePTOrdinalSegment(groups[0]), nil
@@ -281,31 +301,31 @@ func portuguesePTCurrency(number decimalNumber, options Options) (string, error)
 	}
 	code := currencyOption(options, portuguesePTDefaultCurrency)
 	if code != "EUR" {
-		return "", fmt.Errorf("%w: %q", ErrUnsupportedCurrency, code)
+		return "", fmt.Errorf("%w: %q", errUnsupportedCurrency, code)
 	}
 	minor := currencyMinor(number, 2)
 	var result strings.Builder
-	if number.negative {
+	if number.Negative {
 		result.WriteString("menos ")
 	}
-	if number.integer.Sign() != 0 || minor == 0 {
-		if number.integer.Sign() == 0 {
+	if number.Integer.Sign() != 0 || minor == 0 {
+		if number.Integer.Sign() == 0 {
 			result.WriteString("zero ")
 		} else {
-			result.WriteString(portuguesePTIntegerWords(number.integer))
+			result.WriteString(portuguesePTIntegerWords(number.Integer))
 			result.WriteByte(' ')
-			if isPortugueseRoundMillion(number.integer) {
+			if isPortugueseRoundMillion(number.Integer) {
 				result.WriteString("de ")
 			}
 		}
-		if number.integer.Cmp(big.NewInt(1)) == 0 {
+		if number.Integer.Cmp(big.NewInt(1)) == 0 {
 			result.WriteString("euro")
 		} else {
 			result.WriteString("euros")
 		}
 	}
 	if minor > 0 {
-		if number.integer.Sign() != 0 {
+		if number.Integer.Sign() != 0 {
 			if useAnd {
 				result.WriteString(" e ")
 			} else {

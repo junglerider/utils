@@ -4,6 +4,9 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	_ "junglerider/utils/n2words/locales/es"
+	_ "junglerider/utils/n2words/locales/fr"
 )
 
 func TestSpanishESCardinal(t *testing.T) {

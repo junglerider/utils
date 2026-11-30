@@ -61,7 +61,9 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `Currency(value, language string, options ...CurrencyOptions)` | Spell an exact decimal string as a currency amount. |
 | `Convert(value, language string, form Form, options Options)` | Select the form and language-specific options dynamically. |
 
-Supports German, English, Spanish, French, Italian, Japanese, Russian, Brazilian and European Portuguese, and Simplified and Traditional Chinese. See [docs/n2words.md](docs/n2words.md) for locale tags
+English is built in. Other locales are opt-in through explicit blank imports
+from `junglerider/utils/n2words/locales/<locale>`; there is no all-locales
+facade. See [docs/n2words.md](docs/n2words.md) for import paths, locale tags,
 and variant selection.
 
 ## [sliceutil](docs/sliceutil.md) - lodash style generic slice utilities

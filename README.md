@@ -1,0 +1,82 @@
+# Go utilities
+
+Utilities for Go applications, implemented with zero external dependencies, just the Go standard library. Most of these functions have been adapted from popular Node NPM packages, such as `lodash` and `parse-duration`.
+
+ `junglerider/utils` requires Go 1.27.1 or later.
+
+## [duration](docs/duration.md) - parse-duration
+
+| Function or method | Description |
+| --- | --- |
+| `Parse(s string) (Value, error)` | Parse duration string with English units; an initial bare number is in milliseconds. |
+| `LocaleFor(code string) (Locale, error)` | Get a fresh built-in locale configuration. |
+| `NewParser(locale Locale) (*Parser, error)` | Create a parser with a copied locale and unit configuration. |
+| `(*Parser).Parse(s string) (Value, error)` | Parse with the parser's locale and milliseconds as the default unit. |
+| `(*Parser).ParseWithUnit(s, unit string) (Value, error)` | Parse with `unit` as the default for an initial bare number. |
+| `(Value).Milliseconds() float64` | Return the value in milliseconds. |
+| `(Value).In(unit string) (float64, error)` | Return the value in a named locale unit. |
+| `(Value).AsDuration() (time.Duration, error)` | Convert to Go nanoseconds with checked rounding. |
+
+## [strcase](docs/strcase.md) - lodash style word joining
+
+| Function | Description |
+| --- | --- |
+| `CamelCase(s string) string` | Convert words to camel case. |
+| `SnakeCase(s string) string` | Convert words to snake case (underscores). |
+| `KebabCase(s string) string` | Convert words to kebab case (hyphens). |
+| `LowerCase(s string) string` | Convert words to lowercase with spaces. |
+| `StartCase(s string) string` | Convert to words with spaces, uppercasing each first symbol and preserving the remaining case. |
+| `UpperCase(s string) string` | Convert to uppercase words with spaces. |
+| `Words(s string) []string` | Extract words without changing their case, accents, or contractions. |
+
+## [strpad](docs/strpad.md) - lodash style string padding
+
+| Function | Description |
+| --- | --- |
+| `Pad(s string, length int, chars string) string` | Pad both sides of a string; an odd extra symbol goes on the right. |
+| `PadStart(s string, length int, chars string) string` | Pad the left side of a string. |
+| `PadEnd(s string, length int, chars string) string` | Pad the right side of a string. |
+| `DefaultTruncateOptions() TruncateOptions` | Returns a length of 30, omission `"..."`, and no separator. |
+| `Truncate(s string, options TruncateOptions) string` | Shorten text and append the configured omission. |
+
+
+## [n2words](docs/n2words.md) - numbers to words
+
+| Function or type | Description |
+| --- | --- |
+| `Cardinal(value, language string, options ...CardinalOptions)` | Spell an exact decimal string as a cardinal number. |
+| `Ordinal(value, language string)` | Spell a positive integer as an ordinal. |
+| `Currency(value, language string, options ...CurrencyOptions)` | Spell an exact decimal string as a currency amount. |
+| `Convert(value, language string, form Form, options Options)` | Select the form and language-specific options dynamically. |
+
+Supports German, English, Spanish, French, Italian, Japanese, Russian, Brazilian and European Portuguese, and Simplified and Traditional Chinese. See [docs/n2words.md](docs/n2words.md) for locale tags
+and variant selection.
+
+## [sliceutil](docs/sliceutil.md) - lodash style generic slice utilities
+
+| Function or type | Description |
+| --- | --- |
+| `Map`, `Filter`, `FlatMap` | Transform, select, or transform and concatenate slice values. |
+| `Reduce`, `ReduceRight` | Accumulate values from the left or right with an initial value. |
+| `CountBy`, `GroupBy`, `KeyBy` | Count, group, or index values by a derived key. |
+| `Partition` | Split values into matching and nonmatching slices. |
+| `Uniq`, `UniqBy`, `UniqWith` | Return the first value for each distinct value or key. |
+| `Union`, `UnionBy`, `UnionWith` | Return distinct values across inputs. |
+| `Difference`, `DifferenceBy`, `DifferenceWith` | Return first-input values absent from the other inputs, retaining duplicates. |
+| `Intersection`, `IntersectionBy`, `IntersectionWith` | Return distinct first-input values present in all inputs. |
+| `Xor`, `XorBy`, `XorWith` | Return distinct values present in exactly one input. |
+| `Pair[A, B]` | Hold corresponding `First` and `Second` values. |
+| `Zip`, `ZipWith` | Pair or combine corresponding values, stopping at the shorter input. |
+| `Unzip`, `UnzipWith` | Split pairs into slices, optionally applying a function to each. |
+| `ZipObject` | Build a map from keys and values, stopping at the shorter input; the last value for a key wins. |
+| `PullAt` | Return selected slice values and a copy with their positions removed. |
+
+## [sequtil](docs/sequtil.md) - generic sequence utilities
+
+Generic implementation of all functions in `sliceutil`, but for sequences iter.Seq[A] and iter.Seq2[A, B].
+
+## Tests
+
+```sh
+go test ./... -cover
+```

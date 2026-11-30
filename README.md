@@ -42,6 +42,14 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `UpperCase(s string) string` | Convert to uppercase words with spaces. |
 | `Words(s string) []string` | Extract words without changing their case, accents, or contractions. |
 
+## [slugify](slugify/README.md) - transliterate text into slugs
+
+| Function or type | Description |
+| --- | --- |
+| `Slugify`, `WithReplacement`, `WithOptions` | Convert text using default or custom options. |
+| `DefaultOptions`, `Options` | Configure separators, removal, casing, strictness, locale, and trimming. |
+| `Extend` | Add or override process-wide character mappings. |
+
 ## [strpad](strpad/README.md) - lodash style string padding
 
 | Function | Description |

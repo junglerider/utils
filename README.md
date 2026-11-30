@@ -17,6 +17,18 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `(Value).In(unit string) (float64, error)` | Return the value in a named locale unit. |
 | `(Value).AsDuration() (time.Duration, error)` | Convert to Go nanoseconds with checked rounding. |
 
+## [datefns](docs/datefns.md) - date-fns-inspired date helpers
+
+| Function or type | Description |
+| --- | --- |
+| `StartOfDay`, `EndOfDay`, `StartOfWeek`, `EndOfWeek` | Get calendar-day or calendar-week boundaries. |
+| `StartOfMonth`, `EndOfMonth` | Get calendar-month boundaries. |
+| `AddDays`, `AddMonths` | Add calendar days or clamped calendar months. |
+| `DifferenceInCalendarDays`, `DifferenceInCalendarMonths`, `DifferenceInCalendarYears` | Calculate calendar-unit differences. |
+| `Interval` | Validate inclusive intervals, test containment/overlap, and lazily iterate calendar days. |
+| `BusinessCalendar` | Add or count business days while skipping weekends and configured holidays. |
+| `RelativeTime` | Format an English relative-time phrase. |
+
 ## [strcase](docs/strcase.md) - lodash style word joining
 
 | Function | Description |

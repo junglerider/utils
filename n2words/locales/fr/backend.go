@@ -14,7 +14,5 @@ var (
 	rejectUnknownOptions       = engine.RejectUnknownOptions
 	currencyOption             = engine.CurrencyOption
 	europeanCurrencyMinorUnits = engine.EuropeanCurrencyMinorUnits
-	currencyMinor              = engine.CurrencyMinor
 	errUnsupportedCurrency     = engine.ErrUnsupportedCurrency
-	errInvalidOption           = engine.ErrInvalidOption
 )

@@ -11,9 +11,9 @@ import (
 func RelativeTime(date, base time.Time) string {
 	difference := date.Sub(base)
 	future := difference > 0
-	magnitude := uint64(difference)
+	magnitude := uint64(difference) //nolint:gosec // Positive durations are safely widened to uint64.
 	if difference < 0 {
-		magnitude = uint64(-(difference + 1)) + 1
+		magnitude = uint64(-(difference + 1)) + 1 //nolint:gosec // The negation is overflow-safe for every int64 value.
 	}
 
 	const (

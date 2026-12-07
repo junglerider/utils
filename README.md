@@ -60,6 +60,12 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `DefaultTruncateOptions() TruncateOptions` | Returns a length of 30, omission `"..."`, and no separator. |
 | `Truncate(s string, options TruncateOptions) string` | Shorten text and append the configured omission. |
 
+## [nanoid](nanoid/README.md) - compact random IDs
+
+| Function | Description |
+| --- | --- |
+| `New() (string, error)` | Generate a 21-character URL-safe ID. |
+| `Generate(alphabet string, size int) (string, error)` | Generate an ID with a custom ASCII alphabet and size. |
 
 ## [n2words](n2words/README.md) - numbers to words
 

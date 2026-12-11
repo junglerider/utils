@@ -2,7 +2,7 @@
 
 Utilities for Go applications, implemented with zero external dependencies, just the Go standard library. Most of these functions have been adapted from popular Node NPM packages, such as `lodash` and `parse-duration`.
 
- `junglerider/utils` requires Go 1.27.1 or later.
+ `junglerider/utils` requires Go 1.27.5 or later.
 
 ## [duration](duration/README.md) - parse-duration
 

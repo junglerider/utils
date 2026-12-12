@@ -1,23 +1,14 @@
 # n2words
 
-`junglerider/utils/n2words` spells exact decimal strings as words. It supports
-cardinal, ordinal, and currency forms using only the Go standard library.
-English (USA) is built in; each other locale must be imported explicitly.
+A Go adaptation of [forzagreen/n2words](https://github.com/forzagreen/n2words) NPM.`junglerider/utils/n2words` spells exact decimal strings as words. It supports cardinal, ordinal, and currency forms using only the Go standard library. English (USA) is built in; each other locale must be imported explicitly.
 
-The implementation is based on [n2words](https://github.com/forzagreen/n2words)
-and its [Rust port](https://github.com/forzagreen/n2words-rs). The upstream
-projects are MIT licensed; their language rules and test cases are the reference
-for this port.
+The implementation is based on [n2words](https://github.com/forzagreen/n2words) and its [Rust port](https://github.com/forzagreen/n2words-rs). The upstream projects are MIT licensed; their language rules and test cases are the reference for this port.
 
-The examples below are independent snippets inside a function and assume
-imports of `errors`, `log`, and `junglerider/utils/n2words` where used. Locale
-examples additionally need the corresponding locale package imported as shown
-above.
+The examples below are independent snippets inside a function and assume imports of `errors`, `log`, and `junglerider/utils/n2words` where used. Locale examples additionally need the corresponding locale package imported as shown above.
 
 ## Locales
 
-Import a locale package for its backend to register. A blank import is enough
-when the application only uses the shared `n2words` API:
+Import a locale package for its backend to register. A blank import is enough when the application only uses the shared `n2words` API:
 
 ```go
 import (
@@ -26,8 +17,7 @@ import (
 )
 ```
 
-Without the locale package import, requests for that locale return
-`n2words.ErrUnsupportedLanguage`. There is no all-locales package.
+Without the locale package import, requests for that locale return `n2words.ErrUnsupportedLanguage`. There is no all-locales package.
 
 | Input language tag | Locale used | Import path |
 | --- | --- | --- |
@@ -43,9 +33,7 @@ Without the locale package import, requests for that locale return
 | `zh-Hans-CN` | Simplified Chinese | `junglerider/utils/n2words/locales/zhhanscn` |
 | `zh-Hant-TW` | Traditional Chinese | `junglerider/utils/n2words/locales/zhhanttw` |
 
-Language tags are case-insensitive and accept `_` in place of `-`. Portuguese
-and Chinese require an explicit variant because their scripts or numbering
-systems differ; bare `pt` and `zh` are rejected.
+Language tags are case-insensitive and accept `_` in place of `-`. Portuguese and Chinese require an explicit variant because their scripts or numbering systems differ; bare `pt` and `zh` are rejected.
 
 | Locale | Default currency | Largest cardinal/currency | Largest ordinal |
 | --- | --- | ---: | ---: |
@@ -63,8 +51,7 @@ systems differ; bare `pt` and `zh` are rejected.
 
 ## Cardinal
 
-`Cardinal` accepts a decimal string, preserving arbitrary precision and
-fractional digits. Language tags are case-insensitive; `en_US` is also accepted.
+`Cardinal` accepts a decimal string, preserving arbitrary precision and fractional digits. Language tags are case-insensitive; `en_US` is also accepted.
 
 ```go
 words, err := n2words.Cardinal("1234", "en-US")
@@ -76,9 +63,7 @@ if err != nil { log.Fatal(err) }
 _ = words // "minus three point zero zero seven"
 ```
 
-`CardinalOptions` provides typed American English `HundredPairing` and `And`
-options. Use `CardinalWithOptions` or `Convert` with `Options` for
-language-specific options:
+`CardinalOptions` provides typed American English `HundredPairing` and `And` options. Use `CardinalWithOptions` or `Convert` with `Options` for language-specific options:
 
 ```go
 words, err := n2words.Cardinal("1500", "en-US",
@@ -89,8 +74,7 @@ _ = words // "fifteen hundred"
 
 ## Ordinal
 
-`Ordinal` accepts positive whole numbers. Zero, negative numbers, and fractional
-values return `ErrInvalidOrdinal`.
+`Ordinal` accepts positive whole numbers. Zero, negative numbers, and fractional values return `ErrInvalidOrdinal`.
 
 ```go
 words, err := n2words.Ordinal("1234", "en-US")
@@ -100,11 +84,7 @@ _ = words // "one thousand two hundred thirty-fourth"
 
 ## Currency
 
-`Currency` uses the selected locale's default currency. `CurrencyOptions` can
-select another currency in that language's vocabulary; `And` defaults to true
-when nil. Dynamic options use snake_case names and string values, for example
-`Options{"currency": "EUR", "and": "false"}`. Currency-specific fractional
-precision is retained, and digits beyond that precision are truncated.
+`Currency` uses the selected locale's default currency. `CurrencyOptions` can select another currency in that language's vocabulary; `And` defaults to true when nil. Dynamic options use snake_case names and string values, for example `Options{"currency": "EUR", "and": "false"}`. Currency-specific fractional precision is retained, and digits beyond that precision are truncated.
 
 ```go
 words, err := n2words.Currency("42.50", "en-US")
@@ -120,12 +100,7 @@ _ = words // "one dinar five hundred millimes"
 
 ## Errors and range
 
-Each locale and form has its own supported ceiling. For example, en-US accepts
-values below `10^66`; Japanese below `10^72`; and the ordinal ceilings for
-Spanish and Portuguese are lower than their cardinal ceilings. Use `errors.Is`
-with `ErrInvalidNumber`, `ErrInvalidOrdinal`, `ErrOutOfRange`,
-`ErrUnsupportedLanguage`, `ErrUnsupportedCurrency`, or `ErrInvalidOption` to
-classify failures.
+Each locale and form has its own supported ceiling. For example, en-US accepts values below `10^66`; Japanese below `10^72`; and the ordinal ceilings for Spanish and Portuguese are lower than their cardinal ceilings. Use `errors.Is` with `ErrInvalidNumber`, `ErrInvalidOrdinal`, `ErrOutOfRange`, `ErrUnsupportedLanguage`, `ErrUnsupportedCurrency`, or `ErrInvalidOption` to classify failures.
 
 ```go
 words, err := n2words.Cardinal("1e66", "en-US")

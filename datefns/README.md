@@ -1,9 +1,6 @@
 # datefns
 
-`junglerider/utils/datefns` provides a small, standard-library-only set of
-date-fns-inspired helpers for `time.Time`. It is not a complete port of
-date-fns. Localized parsing and formatting support the focused token subset
-documented below.
+A Go adaptation of the [date-fns](https://github.com/date-fns/date-fns) NPM. It provides a small, standard-library-only set of date-fns-inspired helpers for `time.Time`. It is not a complete port of date-fns. Localized parsing and formatting support the focused token subset documented below.
 
 | Function or type | Description |
 | --- | --- |
@@ -19,16 +16,17 @@ documented below.
 
 ## Calendar operations
 
-Functions preserve the input location. `AddDays` preserves local clock time
-across daylight-saving transitions. `AddMonths` also preserves local clock
-time, and clamps dates such as January 31 to the final day of the target month.
-Calendar differences compare year/month/day fields; in particular,
-`DifferenceInCalendarDays` is not elapsed hours divided by 24.
+Functions preserve the input location. `AddDays` preserves local clock time across daylight-saving transitions. `AddMonths` also preserves local clock time, and clamps dates such as January 31 to the final day of the target month. Calendar differences compare year/month/day fields; in particular, `DifferenceInCalendarDays` is not elapsed hours divided by 24.
 
-`StartOfWeek` and `EndOfWeek` require a `time.Weekday` from Sunday through
-Saturday. Invalid values return `ErrInvalidWeekStart`.
+`StartOfWeek` and `EndOfWeek` require a `time.Weekday` from Sunday through Saturday. Invalid values return `ErrInvalidWeekStart`.
 
 ```go
+import (
+    "log"
+
+    "github.com/junglerider/utils/geolib"
+)
+
 march := time.Date(2024, time.March, 31, 9, 0, 0, 0, time.UTC)
 february := datefns.AddMonths(march, -1) // February 29, 09:00 UTC
 weekStart, err := datefns.StartOfWeek(march, time.Monday)
@@ -40,14 +38,9 @@ _, _ = february, weekStart
 
 ## Intervals
 
-Intervals include both endpoints. Construct one with `NewInterval`; a reversed
-interval returns `ErrInvalidInterval`. The exported fields can also be used to
-build a value directly, and operations validate it.
+Intervals include both endpoints. Construct one with `NewInterval`; a reversed interval returns `ErrInvalidInterval`. The exported fields can also be used to build a value directly, and operations validate it.
 
-`EachDay` returns a lazy `iter.Seq[time.Time]` of local midnights from the
-calendar date containing `Start` through the calendar date containing `End`,
-inclusive. It uses `Start`'s location and stops immediately if the consumer
-stops iteration.
+`EachDay` returns a lazy `iter.Seq[time.Time]` of local midnights from the calendar date containing `Start` through the calendar date containing `End`, inclusive. It uses `Start`'s location and stops immediately if the consumer stops iteration.
 
 ```go
 interval, err := datefns.NewInterval(
@@ -68,12 +61,7 @@ for day := range days {
 
 ## Business days
 
-The zero value of `BusinessCalendar` uses Monday through Friday as business
-days and has no holidays. `NewBusinessCalendar` copies the supplied holiday
-dates; holiday matching uses year, month, and day, ignoring time and location.
-`AddBusinessDays` preserves the input's local clock time. The difference
-operation counts the left date and excludes the right date, so the result is
-signed.
+The zero value of `BusinessCalendar` uses Monday through Friday as business days and has no holidays. `NewBusinessCalendar` copies the supplied holiday dates; holiday matching uses year, month, and day, ignoring time and location. `AddBusinessDays` preserves the input's local clock time. The difference operation counts the left date and excludes the right date, so the result is signed.
 
 ```go
 holiday := time.Date(2024, time.December, 25, 0, 0, 0, 0, time.UTC)
@@ -84,10 +72,7 @@ _ = next // 2024-12-26 09:00 UTC
 
 ## Relative time
 
-`RelativeTime(date, base)` returns English strings such as `"3 days ago"` or
-`"in 2 months"`. It uses fixed durations to estimate months (30 days) and years
-(365 days), so it is a compact humanizer rather than a locale-aware calendar
-distance formatter.
+`RelativeTime(date, base)` returns English strings such as `"3 days ago"` or `"in 2 months"`. It uses fixed durations to estimate months (30 days) and years (365 days), so it is a compact humanizer rather than a locale-aware calendar distance formatter.
 
 ```go
 base := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
@@ -96,9 +81,7 @@ datefns.RelativeTime(base.Add(-3*24*time.Hour), base) // "3 days ago"
 
 ## Localized parsing and formatting
 
-English (`en` or `en-US`) is built in and is selected by an empty language
-string. Other locales are opt-in: blank-import the desired locale package;
-there is no all-locales package.
+English (`en` or `en-US`) is built in and is selected by an empty language string. Other locales are opt-in: blank-import the desired locale package; there is no all-locales package.
 
 | Language tag | Import path |
 | --- | --- |
@@ -114,8 +97,7 @@ there is no all-locales package.
 | `zh-Hans-CN` | `junglerider/utils/datefns/locales/zhhanscn` |
 | `zh-Hant-TW` | `junglerider/utils/datefns/locales/zhhanttw` |
 
-Language tags are case-insensitive and accept `_` in place of `-`. Bare `pt`
-and `zh` are not aliases because they do not identify a unique variant.
+Language tags are case-insensitive and accept `_` in place of `-`. Bare `pt` and `zh` are not aliases because they do not identify a unique variant.
 
 ```go
 import (
@@ -156,11 +138,6 @@ Supported tokens:
 | `PPpp` | Locale-specific date and time with a localized connector. |
 | `'text'` | A quoted literal; `''` emits one apostrophe. |
 
-`Parse` uses `reference` for fields not present in the pattern, including the
-location. It rejects invalid calendar dates, mismatched weekdays, unsupported
-tokens, and unknown or unimported locales. This is intentionally a limited
-date-fns-style token set: ordinal-day tokens, time-zone tokens, and fractional
-seconds are not implemented.
+`Parse` uses `reference` for fields not present in the pattern, including the location. It rejects invalid calendar dates, mismatched weekdays, unsupported tokens, and unknown or unimported locales. This is intentionally a limited date-fns-style token set: ordinal-day tokens, time-zone tokens, and fractional seconds are not implemented.
 
-Examples are independent snippets inside a function and assume imports of
-`fmt`, `log`, `time`, and `junglerider/utils/datefns`.
+Examples are independent snippets inside a function and assume imports of `fmt`, `log`, `time`, and `junglerider/utils/datefns`.

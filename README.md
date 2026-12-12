@@ -4,7 +4,7 @@ Utilities for Go applications, implemented with zero external dependencies, just
 
  `junglerider/utils` requires Go 1.27.5 or later.
 
-## [duration](duration/README.md) - parse-duration
+## [duration](duration/README.md) - parse duration string
 
 | Function or method | Description |
 | --- | --- |
@@ -30,35 +30,20 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `RelativeTime` | Format an English relative-time phrase. |
 | `Format`, `Parse` | Localized date-fns-style formatting and parsing with explicit locale imports. |
 
-## [strcase](strcase/README.md) - lodash style word joining
+## [geolib](geolib/README.md) - distance calculation and geo utilities
+
+Examples:
 
 | Function | Description |
 | --- | --- |
-| `CamelCase(s string) string` | Convert words to camel case. |
-| `SnakeCase(s string) string` | Convert words to snake case (underscores). |
-| `KebabCase(s string) string` | Convert words to kebab case (hyphens). |
-| `LowerCase(s string) string` | Convert words to lowercase with spaces. |
-| `StartCase(s string) string` | Convert to words with spaces, uppercasing each first symbol and preserving the remaining case. |
-| `UpperCase(s string) string` | Convert to uppercase words with spaces. |
-| `Words(s string) []string` | Extract words without changing their case, accents, or contractions. |
-
-## [slugify](slugify/README.md) - transliterate text into slugs
-
-| Function or type | Description |
-| --- | --- |
-| `Slugify`, `WithReplacement`, `WithOptions` | Convert text using default or custom options. |
-| `DefaultOptions`, `Options` | Configure separators, removal, casing, strictness, locale, and trimming. |
-| `Extend` | Add or override process-wide character mappings. |
-
-## [strpad](strpad/README.md) - lodash style string padding
-
-| Function | Description |
-| --- | --- |
-| `Pad(s string, length int, chars string) string` | Pad both sides of a string; an odd extra symbol goes on the right. |
-| `PadStart(s string, length int, chars string) string` | Pad the left side of a string. |
-| `PadEnd(s string, length int, chars string) string` | Pad the right side of a string. |
-| `DefaultTruncateOptions() TruncateOptions` | Returns a length of 30, omission `"..."`, and no separator. |
-| `Truncate(s string, options TruncateOptions) string` | Shorten text and append the configured omission. |
+| `GetDistance(from, to Point) float64` | Calculate spherical distance in meters, rounded to the nearest meter. |
+| `GetPreciseDistance(from, to Point) (float64, error)` | Calculate WGS-84 Vincenty distance in meters. |
+| `GetBounds(points []Point) (Bounds, error)` | Calculate minimum and maximum latitudes and longitudes. |
+| `FindNearest(origin Point, points []Point) (Point, bool)` | Find the nearest point, or return false for an empty slice. |
+| `GetPathLength(points []Point) float64` | Calculate the length of a path in meters. |
+| `ConvertDistance(meters float64, unit string) (float64, error)` | Convert meters to a specified distance unit. |
+| `ConvertArea(squareMeters float64, unit string) (float64, error)` | Convert square meters to a specified area unit. |
+| ... | ... |
 
 ## [nanoid](nanoid/README.md) - compact random IDs
 
@@ -76,10 +61,37 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `Currency(value, language string, options ...CurrencyOptions)` | Spell an exact decimal string as a currency amount. |
 | `Convert(value, language string, form Form, options Options)` | Select the form and language-specific options dynamically. |
 
-English is built in. Other locales are opt-in through explicit blank imports
-from `junglerider/utils/n2words/locales/<locale>`; there is no all-locales
-facade. See [n2words/README.md](n2words/README.md) for import paths, locale tags,
-and variant selection.
+English is built in. Other locales are opt-in through explicit blank imports from `junglerider/utils/n2words/locales/<locale>`.
+
+## [slugify](slugify/README.md) - transliterate text into slugs
+
+| Function or type | Description |
+| --- | --- |
+| `Slugify`, `WithReplacement`, `WithOptions` | Convert text using default or custom options. |
+| `DefaultOptions`, `Options` | Configure separators, removal, casing, strictness, locale, and trimming. |
+| `Extend` | Add or override process-wide character mappings. |
+
+## [strcase](strcase/README.md) - lodash style word joining
+
+| Function | Description |
+| --- | --- |
+| `CamelCase(s string) string` | Convert words to camel case. |
+| `SnakeCase(s string) string` | Convert words to snake case (underscores). |
+| `KebabCase(s string) string` | Convert words to kebab case (hyphens). |
+| `LowerCase(s string) string` | Convert words to lowercase with spaces. |
+| `StartCase(s string) string` | Convert to words with spaces, uppercasing each first symbol and preserving the remaining case. |
+| `UpperCase(s string) string` | Convert to uppercase words with spaces. |
+| `Words(s string) []string` | Extract words without changing their case, accents, or contractions. |
+
+## [strpad](strpad/README.md) - lodash style string padding
+
+| Function | Description |
+| --- | --- |
+| `Pad(s string, length int, chars string) string` | Pad both sides of a string; an odd extra symbol goes on the right. |
+| `PadStart(s string, length int, chars string) string` | Pad the left side of a string. |
+| `PadEnd(s string, length int, chars string) string` | Pad the right side of a string. |
+| `DefaultTruncateOptions() TruncateOptions` | Returns a length of 30, omission `"..."`, and no separator. |
+| `Truncate(s string, options TruncateOptions) string` | Shorten text and append the configured omission. |
 
 ## [sliceutil](sliceutil/README.md) - lodash style generic slice utilities
 
@@ -103,9 +115,3 @@ and variant selection.
 ## [sequtil](sequtil/README.md) - generic sequence utilities
 
 Generic implementation of all functions in `sliceutil`, but for sequences iter.Seq[A] and iter.Seq2[A, B].
-
-## Tests
-
-```sh
-go test ./... -cover
-```

@@ -1,6 +1,6 @@
 # duration
 
-`junglerider/utils/duration` parses human-readable durations using the conventions of [`parse-duration`](https://www.npmjs.com/package/parse-duration).
+A Go adaptation of [parse-duration](https://github.com/jkroso/parse-duration) NPM. `junglerider/utils/duration` parses human-readable durations using the conventions of [`parse-duration`](https://www.npmjs.com/package/parse-duration).
 
 | Function or method | Description |
 | --- | --- |
@@ -24,6 +24,8 @@ The examples are independent snippets inside a function and assume imports of `l
 Parses using English units. An initial bare number is interpreted as milliseconds.
 
 ```go
+import "github.com/junglerider/utils/duration"
+
 value, err := duration.Parse("1h30")
 if err != nil { log.Fatal(err) }
 value.Milliseconds() // 5400000

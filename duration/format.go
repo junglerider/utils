@@ -180,6 +180,7 @@ func formatNumber(value float64) string {
 
 func durationMagnitude(value time.Duration) (uint64, bool) {
 	if value < 0 {
+		// #nosec G115 -- value < 0 makes -(value+1) nonnegative and int64-representable.
 		return uint64(-(value + 1)) + 1, true
 	}
 	return uint64(value), false

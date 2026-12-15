@@ -1,6 +1,6 @@
 # duration
 
-A Go adaptation of [parse-duration](https://github.com/jkroso/parse-duration) NPM. `junglerider/utils/duration` parses human-readable durations using the conventions of [`parse-duration`](https://www.npmjs.com/package/parse-duration).
+A Go adaptation of [parse-duration](https://github.com/jkroso/parse-duration) NPM. It parses human-readable durations such as "2h 30m 5s". The package also provides formatting functions for Go durations and millisecond values, with rounded or multi-unit output inspired by the [ms](https://github.com/vercel/ms) NPM package.
 
 | Function or method | Description |
 | --- | --- |
@@ -12,12 +12,17 @@ A Go adaptation of [parse-duration](https://github.com/jkroso/parse-duration) NP
 | `(Value).Milliseconds() float64` | Return the value in milliseconds. |
 | `(Value).In(unit string) (float64, error)` | Return the value in a named locale unit. |
 | `(Value).AsDuration() (time.Duration, error)` | Convert to Go nanoseconds with checked rounding. |
+| `Format(value time.Duration, options FormatOptions) (string, error)` | Format a Go duration without losing nanosecond precision. |
+| `FormatMs(milliseconds float64, options FormatOptions) (string, error)` | Format milliseconds as one rounded unit or a breakdown. |
+| `(Value).Format(options FormatOptions) (string, error)` | Format a parsed value as one rounded unit or a breakdown. |
 
 The parser accepts compound expressions, clock forms such as `1:30`, scientific notation, and unit aliases. It skips unrecognized text; a leading minus applies to the whole result, while an internal minus is ignored. Months and years are fixed averages: one year is 365.25 days and one month is one twelfth of a year.
 
-Values retain floating-point milliseconds, including fractional milliseconds. `ErrInvalid` means no duration component was recognized; `ErrUnit` means an output or default unit is unknown. Unlike npm's output-format fallback, an unknown unit is an error. `ErrOverflow` reports a value that cannot be represented as `time.Duration`.
+Values retain floating-point milliseconds, including fractional milliseconds. `ErrInvalid` means no duration component was recognized; `ErrUnit` means an output or default unit is unknown. Unlike npm's output-format fallback, an unknown unit is an error. `ErrOverflow` reports a value that cannot be represented as `time.Duration`; `ErrFormat` is returned when `FormatMs` receives a non-finite value, and `ErrFormatOptions` when `DecPlaces` is negative.
 
-The examples are independent snippets inside a function and assume imports of `log` and `junglerider/utils/duration`.
+Formatting uses a single rounded unit by default, with short suffixes. Set `Long` for full unit names. Set `DecPlaces` to round the displayed unit to a specified number of decimal places; trailing zeroes are trimmed, and zero preserves the default rounding behavior. Decimal halfway values round toward positive infinity, matching the default ms-style rounding. `Breakdown` emits each nonzero unit without rounding the total, so it remains exact when `DecPlaces` is also set.
+
+The examples are independent snippets inside a function and assume imports of `log`, `time`, and `junglerider/utils/duration`.
 
 ## Parse
 
@@ -39,6 +44,11 @@ Returns a fresh configuration for a built-in locale. Codes are case-insensitive;
 locale, err := duration.LocaleFor("de")
 if err != nil { log.Fatal(err) }
 _ = locale.Decimal // ','
+parser, err := duration.NewParser(locale)
+if err != nil { log.Fatal(err) }
+value, err := parser.Parse("1,5 Stunden")
+if err != nil { log.Fatal(err) }
+value.Milliseconds() // 1500
 ```
 
 ## NewParser
@@ -70,7 +80,7 @@ locale, err := duration.LocaleFor("de")
 if err != nil { log.Fatal(err) }
 parser, err := duration.NewParser(locale)
 if err != nil { log.Fatal(err) }
-value, err := parser.Parse("1,5 sekunde")
+value, err := parser.Parse("1,5 Sekunden")
 if err != nil { log.Fatal(err) }
 value.Milliseconds() // 1500
 ```
@@ -121,4 +131,36 @@ if err != nil { log.Fatal(err) }
 elapsed, err := value.AsDuration()
 if err != nil { log.Fatal(err) }
 _ = elapsed // 1h30m0s
+```
+
+## Format
+
+Formats a Go `time.Duration` using the largest applicable unit by default. `Long` uses full names, and `Breakdown` emits all nonzero components. This formats the integer nanoseconds directly. Negative `DecPlaces` returns `ErrFormatOptions`.
+
+```go
+formatted, err := duration.Format(90*time.Minute, duration.FormatOptions{Breakdown: true})
+if err != nil { log.Fatal(err) }
+_ = formatted // "1h 30m"
+```
+
+## FormatMs
+
+Formats a millisecond value using the largest applicable unit by default. `Long` uses full names, and `Breakdown` emits all nonzero components. `DecPlaces` rounds the displayed unit and trims trailing zeroes; breakdown output remains exact. Non-finite values return `ErrFormat`, and negative `DecPlaces` returns `ErrFormatOptions`.
+
+```go
+formatted, err := duration.FormatMs(2*60*60*1000+30*60*1000+5*1000, duration.FormatOptions{
+	Breakdown: true,
+})
+if err != nil { log.Fatal(err) }
+_ = formatted // "2h 30m 5s"
+```
+
+Parsed values can also be formatted directly:
+
+```go
+value, err := duration.Parse("2h30m5s")
+if err != nil { log.Fatal(err) }
+formatted, err := value.Format(duration.FormatOptions{Long: true, Breakdown: true})
+if err != nil { log.Fatal(err) }
+_ = formatted // "2 hours 30 minutes 5 seconds"
 ```

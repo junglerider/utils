@@ -20,6 +20,10 @@ var (
 	ErrUnit = errors.New("duration: unknown unit")
 	// ErrOverflow indicates that a value cannot fit in time.Duration.
 	ErrOverflow = errors.New("duration: value overflows time.Duration")
+	// ErrFormat indicates that a non-finite value cannot be formatted.
+	ErrFormat = errors.New("duration: cannot format non-finite value")
+	// ErrFormatOptions indicates invalid formatting options.
+	ErrFormatOptions = errors.New("duration: invalid format options")
 )
 
 // Value is a parsed duration represented as floating-point milliseconds.

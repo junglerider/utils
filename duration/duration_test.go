@@ -121,6 +121,115 @@ func TestAsDuration(t *testing.T) {
 	}
 }
 
+func TestFormat(t *testing.T) {
+	tests := []struct {
+		name    string
+		value   float64
+		options duration.FormatOptions
+		want    string
+	}{
+		{"short rounds to one unit", 2*60*60*1000 + 30*60*1000 + 5*1000, duration.FormatOptions{}, "3h"},
+		{"long rounds to one unit", 2*60*60*1000 + 30*60*1000 + 5*1000, duration.FormatOptions{Long: true}, "3 hours"},
+		{"negative halfway follows JavaScript rounding", -1500, duration.FormatOptions{}, "-1s"},
+		{"fractional milliseconds are retained", -0.5, duration.FormatOptions{}, "-0.5ms"},
+		{"decimal places", 9_000_000, duration.FormatOptions{DecPlaces: 1}, "2.5h"},
+		{"decimal places round", 9_060_000, duration.FormatOptions{DecPlaces: 2}, "2.52h"},
+		{"positive decimal halfway", 8_100_000, duration.FormatOptions{DecPlaces: 1}, "2.3h"},
+		{"negative decimal halfway", -8_100_000, duration.FormatOptions{DecPlaces: 1}, "-2.2h"},
+		{"decimal places trim trailing zeroes", 7_200_000, duration.FormatOptions{DecPlaces: 2}, "2h"},
+		{"long decimal places", 9_000_000, duration.FormatOptions{Long: true, DecPlaces: 1}, "2.5 hours"},
+		{"pluralizes after decimal rounding", 1490, duration.FormatOptions{Long: true, DecPlaces: 1}, "1.5 seconds"},
+		{"short breakdown", 2*60*60*1000 + 30*60*1000 + 5*1000, duration.FormatOptions{Breakdown: true}, "2h 30m 5s"},
+		{"long breakdown", 2*60*60*1000 + 30*60*1000 + 5*1000, duration.FormatOptions{Long: true, Breakdown: true}, "2 hours 30 minutes 5 seconds"},
+		{"negative breakdown", -(60*60*1000 + 30*60*1000 + 5000), duration.FormatOptions{Breakdown: true}, "-1h 30m 5s"},
+		{"fractional remainder", 1500.5, duration.FormatOptions{Breakdown: true}, "1s 500.5ms"},
+		{"breakdown ignores decimal places", 1500.5, duration.FormatOptions{Breakdown: true, DecPlaces: 1}, "1s 500.5ms"},
+		{"sub-millisecond remainder", 0.0005, duration.FormatOptions{Breakdown: true}, "0.0005ms"},
+		{"zero breakdown", 0, duration.FormatOptions{Breakdown: true}, "0ms"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := duration.FormatMs(tt.value, tt.options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Errorf("Format(%v, %+v) = %q; want %q", tt.value, tt.options, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFormatNonFinite(t *testing.T) {
+	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if _, err := duration.FormatMs(value, duration.FormatOptions{}); !errors.Is(err, duration.ErrFormat) {
+			t.Errorf("FormatMs(%v) error = %v; want ErrFormat", value, err)
+		}
+	}
+}
+
+func TestFormatInvalidOptions(t *testing.T) {
+	options := duration.FormatOptions{DecPlaces: -1}
+	if _, err := duration.FormatMs(1000, options); !errors.Is(err, duration.ErrFormatOptions) {
+		t.Errorf("FormatMs() error = %v; want ErrFormatOptions", err)
+	}
+	if _, err := duration.Format(time.Second, options); !errors.Is(err, duration.ErrFormatOptions) {
+		t.Errorf("Format() error = %v; want ErrFormatOptions", err)
+	}
+	value, err := duration.Parse("1s")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := value.Format(options); !errors.Is(err, duration.ErrFormatOptions) {
+		t.Errorf("Value.Format() error = %v; want ErrFormatOptions", err)
+	}
+}
+
+func TestFormatDuration(t *testing.T) {
+	tests := []struct {
+		name    string
+		value   time.Duration
+		options duration.FormatOptions
+		want    string
+	}{
+		{"single unit", 2*time.Hour + 30*time.Minute + 5*time.Second, duration.FormatOptions{}, "3h"},
+		{"negative halfway", -1500 * time.Millisecond, duration.FormatOptions{}, "-1s"},
+		{"decimal places", 150 * time.Minute, duration.FormatOptions{DecPlaces: 1}, "2.5h"},
+		{"positive decimal halfway", 135 * time.Minute, duration.FormatOptions{DecPlaces: 1}, "2.3h"},
+		{"negative decimal halfway", -135 * time.Minute, duration.FormatOptions{DecPlaces: 1}, "-2.2h"},
+		{"decimal places trim trailing zeroes", 2 * time.Hour, duration.FormatOptions{DecPlaces: 2}, "2h"},
+		{"negative decimal places", -150 * time.Minute, duration.FormatOptions{DecPlaces: 1}, "-2.5h"},
+		{"short breakdown", 2*time.Hour + 30*time.Minute + 5*time.Second, duration.FormatOptions{Breakdown: true}, "2h 30m 5s"},
+		{"long breakdown", 2*time.Hour + 30*time.Minute + 5*time.Second, duration.FormatOptions{Long: true, Breakdown: true}, "2 hours 30 minutes 5 seconds"},
+		{"negative breakdown", -(time.Hour + 30*time.Minute + 5*time.Second), duration.FormatOptions{Breakdown: true}, "-1h 30m 5s"},
+		{"preserves nanoseconds", 1500*time.Millisecond + 500*time.Nanosecond, duration.FormatOptions{Breakdown: true}, "1s 500.0005ms"},
+		{"breakdown ignores decimal places", 1500*time.Millisecond + 500*time.Nanosecond, duration.FormatOptions{Breakdown: true, DecPlaces: 1}, "1s 500.0005ms"},
+		{"minimum duration", time.Duration(math.MinInt64), duration.FormatOptions{Breakdown: true}, "-292y 3mo 1w 16h 17m 16s 854.775808ms"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := duration.Format(tt.value, tt.options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Errorf("Format(%v, %+v) = %q; want %q", tt.value, tt.options, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestValueFormat(t *testing.T) {
+	value, err := duration.Parse("1h30m5s")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := value.Format(duration.FormatOptions{Breakdown: true})
+	if err != nil || got != "1h 30m 5s" {
+		t.Errorf("Value.Format() = %q, %v; want %q", got, err, "1h 30m 5s")
+	}
+}
+
 // TestLocales checks every bundled locale and its numeric conventions.
 func TestLocales(t *testing.T) {
 	tests := []struct {

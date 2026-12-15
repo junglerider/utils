@@ -16,6 +16,9 @@ Utilities for Go applications, implemented with zero external dependencies, just
 | `(Value).Milliseconds() float64` | Return the value in milliseconds. |
 | `(Value).In(unit string) (float64, error)` | Return the value in a named locale unit. |
 | `(Value).AsDuration() (time.Duration, error)` | Convert to Go nanoseconds with checked rounding. |
+| `Format(value time.Duration, options FormatOptions) (string, error)` | Format a Go duration without losing nanosecond precision. |
+| `FormatMs(milliseconds float64, options FormatOptions) (string, error)` | Format as one rounded unit or a multi-unit breakdown. |
+| `(Value).Format(options FormatOptions) (string, error)` | Format a parsed value as one rounded unit or a breakdown. |
 
 ## [datefns](datefns/README.md) - date-fns-inspired date helpers
 

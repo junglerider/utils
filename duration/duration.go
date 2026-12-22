@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"junglerider/utils/internal/unicodecase"
+	"github.com/junglerider/utils/internal/unicodecase"
 )
 
 var (

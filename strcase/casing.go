@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode"
 
-	"junglerider/utils/internal/unicodecase"
+	"github.com/junglerider/utils/internal/unicodecase"
 )
 
 // lower lowercases s using locale-independent Unicode mappings.

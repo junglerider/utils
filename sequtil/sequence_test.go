@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"junglerider/utils/sequtil"
+	"github.com/junglerider/utils/sequtil"
 )
 
 // TestSequenceOperations checks transformations and terminal operations.

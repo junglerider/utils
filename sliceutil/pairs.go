@@ -4,7 +4,7 @@ import (
 	"iter"
 	"slices"
 
-	"junglerider/utils/sequtil"
+	"github.com/junglerider/utils/sequtil"
 )
 
 // Pair holds two corresponding values.

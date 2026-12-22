@@ -3,7 +3,7 @@ package unicodecase_test
 import (
 	"testing"
 
-	"junglerider/utils/internal/unicodecase"
+	"github.com/junglerider/utils/internal/unicodecase"
 )
 
 // TestLower checks Unicode expansions and contextual Greek sigma.

@@ -15,7 +15,7 @@ import (
 	"iter"
 	"slices"
 
-	"junglerider/utils/sequtil"
+	"github.com/junglerider/utils/sequtil"
 )
 
 // Map creates a slice of values produced by applying f to each input value.

@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"junglerider/utils/sequtil"
+	"github.com/junglerider/utils/sequtil"
 )
 
 // TestPairs checks pairing, unpairing, and collecting into a map.

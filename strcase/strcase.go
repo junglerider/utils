@@ -10,7 +10,7 @@ package strcase
 import (
 	"strings"
 
-	"junglerider/utils/internal/stringsymbol"
+	"github.com/junglerider/utils/internal/stringsymbol"
 )
 
 // CamelCase joins the words of s without separators. The first word is

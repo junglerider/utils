@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"junglerider/utils/duration"
+	"github.com/junglerider/utils/duration"
 )
 
 // TestParse covers the default locale, compound inputs, and permissive syntax.

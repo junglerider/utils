@@ -4,7 +4,7 @@ import (
 	"iter"
 	"slices"
 
-	"junglerider/utils/sequtil"
+	"github.com/junglerider/utils/sequtil"
 )
 
 // sequences converts slices to their corresponding value iterators.

@@ -1,6 +1,6 @@
 # sequtil
 
-`junglerider/utils/sequtil` provides generic operations on `iter.Seq` and `iter.Seq2`.
+`github.com/junglerider/utils/sequtil` provides generic operations on `iter.Seq` and `iter.Seq2`.
 
 | Function | Description |
 | --- | --- |
@@ -31,7 +31,7 @@ The basic set functions use Go equality. `By` variants use comparable keys; `Wit
 
 Deep flattening and nested path-based `zipObjectDeep` are not included: they require a representation of heterogeneous nested data beyond typed sequences.
 
-Examples are independent snippets inside a function, with imports `iter`, `slices`, `strings`, and `junglerider/utils/sequtil`, and the following shared setup:
+Examples are independent snippets inside a function, with imports `iter`, `slices`, `strings`, and `github.com/junglerider/utils/sequtil`, and the following shared setup:
 
 ```go
 ints := func(v ...int) iter.Seq[int] { return slices.Values(v) }

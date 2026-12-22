@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"junglerider/utils/slugify"
+	"github.com/junglerider/utils/slugify"
 )
 
 func TestSlugify(t *testing.T) {

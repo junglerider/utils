@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"junglerider/utils/internal/stringsymbol"
+	"github.com/junglerider/utils/internal/stringsymbol"
 )
 
 // TestSplit checks Unicode symbol boundaries and invalid UTF-8 handling.

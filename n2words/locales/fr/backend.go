@@ -1,6 +1,6 @@
 package fr
 
-import engine "junglerider/utils/n2words/internal/engine"
+import engine "github.com/junglerider/utils/n2words/internal/engine"
 
 type decimalNumber = engine.DecimalNumber
 type languageBackend = engine.Backend

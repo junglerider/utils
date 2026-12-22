@@ -8,7 +8,7 @@ A Go adaptation of [ai/nanoid](https://github.com/ai/nanoid) NPM. It generates c
 | `Generate(alphabet string, size int) (string, error)` | Generate an ID with a custom alphabet and size. |
 
 ```go
-import "github.com/junglerider/utils/nanoid"
+import "github.com/github.com/junglerider/utils/nanoid"
 
 id, err := nanoid.New()
 if err != nil {

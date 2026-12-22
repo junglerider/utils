@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"junglerider/utils/sliceutil"
+	"github.com/junglerider/utils/sliceutil"
 )
 
 // TestSequenceOperations checks slice transformations and aggregations.

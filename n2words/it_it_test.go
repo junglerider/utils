@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	_ "junglerider/utils/n2words/locales/it"
+	_ "github.com/junglerider/utils/n2words/locales/it"
 )
 
 func TestItalianITCardinal(t *testing.T) {

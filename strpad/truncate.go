@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"junglerider/utils/internal/stringsymbol"
+	"github.com/junglerider/utils/internal/stringsymbol"
 )
 
 // TruncateOptions controls Truncate. Length and Omission are used as supplied,

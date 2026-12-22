@@ -12,7 +12,7 @@ Distances are in meters, areas in square meters, bearings in degrees, and timest
 import (
     "log"
 
-    "github.com/junglerider/utils/geolib"
+    "github.com/github.com/junglerider/utils/geolib"
 )
 
 start, err := geolib.ParsePoint("52° 31' 6.9996\" N", "13.408056")

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"junglerider/utils/internal/stringsymbol"
+	"github.com/junglerider/utils/internal/stringsymbol"
 )
 
 // Pad pads both sides of s to the requested length in symbols. It repeats

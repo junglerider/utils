@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"junglerider/utils/internal/unicodecase"
+	"github.com/junglerider/utils/internal/unicodecase"
 )
 
 var numberPattern = regexp.MustCompile(`[0-9]+(:[0-9]+){1,2}(\.[0-9]*)?|([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][-+]?[0-9]+)?`)

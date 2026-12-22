@@ -1,6 +1,6 @@
 # sliceutil
 
-`junglerider/utils/sliceutil` provides eager slice-based counterparts to the `sequtil` functions.
+`github.com/junglerider/utils/sliceutil` provides eager slice-based counterparts to the `sequtil` functions.
 
 | Function or type | Description |
 | --- | --- |
@@ -23,7 +23,7 @@ Inputs are not modified; returned slices contain shallow copies and are nil when
 
 Set operations retain first-encounter order and use Go equality. `By` variants use comparable keys; `With` variants use an equality predicate defining an equivalence relation. Keys must be stable, and comparator variants may take quadratic time. Go equality treats NaN values as unequal, unlike Lodash. An interface key with an uncomparable dynamic value panics.
 
-Examples are independent snippets inside a function, assuming imports of `strings` and `junglerider/utils/sliceutil`.
+Examples are independent snippets inside a function, assuming imports of `strings` and `github.com/junglerider/utils/sliceutil`.
 
 ## Map
 

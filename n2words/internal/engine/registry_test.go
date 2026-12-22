@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"junglerider/utils/n2words/internal/engine"
+	"github.com/junglerider/utils/n2words/internal/engine"
 )
 
 func TestLocaleMustBeRegistered(t *testing.T) {

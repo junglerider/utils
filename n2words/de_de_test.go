@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"junglerider/utils/n2words"
-	_ "junglerider/utils/n2words/locales/de"
+	"github.com/junglerider/utils/n2words"
+	_ "github.com/junglerider/utils/n2words/locales/de"
 )
 
 func TestGermanBackend(t *testing.T) {

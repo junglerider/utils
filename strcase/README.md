@@ -1,6 +1,6 @@
 # strcase
 
-`junglerider/utils/strcase` provides Lodash-style word splitting and case conversion.
+`github.com/junglerider/utils/strcase` provides Lodash-style word splitting and case conversion.
 
 | Function | Description |
 | --- | --- |
@@ -14,7 +14,7 @@
 
 Case conversions deburr certain Latin letters and remove apostrophes and combining marks before splitting words. `Words` does not apply those transformations. For custom word patterns, use [`regexp.Regexp.FindAllString`](https://pkg.go.dev/regexp#Regexp.FindAllString). Invalid UTF-8 bytes are replaced with U+FFFD.
 
-The examples are independent snippets inside a function and assume `import "junglerider/utils/strcase"`.
+The examples are independent snippets inside a function and assume `import "github.com/junglerider/utils/strcase"`.
 
 ## CamelCase
 

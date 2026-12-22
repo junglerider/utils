@@ -3,7 +3,7 @@ package strcase
 import (
 	"strings"
 
-	"junglerider/utils/internal/stringsymbol"
+	"github.com/junglerider/utils/internal/stringsymbol"
 )
 
 var latinReplacements = makeLatinReplacements()

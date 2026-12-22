@@ -6,17 +6,17 @@ import (
 	"testing"
 	"time"
 
-	"junglerider/utils/datefns"
-	_ "junglerider/utils/datefns/locales/de"
-	_ "junglerider/utils/datefns/locales/es"
-	_ "junglerider/utils/datefns/locales/fr"
-	_ "junglerider/utils/datefns/locales/it"
-	_ "junglerider/utils/datefns/locales/ja"
-	_ "junglerider/utils/datefns/locales/ptbr"
-	_ "junglerider/utils/datefns/locales/ptpt"
-	_ "junglerider/utils/datefns/locales/ru"
-	_ "junglerider/utils/datefns/locales/zhhanscn"
-	_ "junglerider/utils/datefns/locales/zhhanttw"
+	"github.com/junglerider/utils/datefns"
+	_ "github.com/junglerider/utils/datefns/locales/de"
+	_ "github.com/junglerider/utils/datefns/locales/es"
+	_ "github.com/junglerider/utils/datefns/locales/fr"
+	_ "github.com/junglerider/utils/datefns/locales/it"
+	_ "github.com/junglerider/utils/datefns/locales/ja"
+	_ "github.com/junglerider/utils/datefns/locales/ptbr"
+	_ "github.com/junglerider/utils/datefns/locales/ptpt"
+	_ "github.com/junglerider/utils/datefns/locales/ru"
+	_ "github.com/junglerider/utils/datefns/locales/zhhanscn"
+	_ "github.com/junglerider/utils/datefns/locales/zhhanttw"
 )
 
 func TestCalendarBoundaries(t *testing.T) {

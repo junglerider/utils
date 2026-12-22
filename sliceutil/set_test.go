@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"junglerider/utils/sliceutil"
+	"github.com/junglerider/utils/sliceutil"
 )
 
 // TestSetOperations checks all variants, ordering, and duplicate handling.

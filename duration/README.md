@@ -22,14 +22,14 @@ Values retain floating-point milliseconds, including fractional milliseconds. `E
 
 Formatting uses a single rounded unit by default, with short suffixes. Set `Long` for full unit names. Set `DecPlaces` to round the displayed unit to a specified number of decimal places; trailing zeroes are trimmed, and zero preserves the default rounding behavior. Decimal halfway values round toward positive infinity, matching the default ms-style rounding. `Breakdown` emits each nonzero unit without rounding the total, so it remains exact when `DecPlaces` is also set.
 
-The examples are independent snippets inside a function and assume imports of `log`, `time`, and `junglerider/utils/duration`.
+The examples are independent snippets inside a function and assume imports of `log`, `time`, and `github.com/junglerider/utils/duration`.
 
 ## Parse
 
 Parses using English units. An initial bare number is interpreted as milliseconds.
 
 ```go
-import "github.com/junglerider/utils/duration"
+import "github.com/github.com/junglerider/utils/duration"
 
 value, err := duration.Parse("1h30")
 if err != nil { log.Fatal(err) }

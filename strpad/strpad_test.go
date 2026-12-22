@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"testing"
 
-	"junglerider/utils/strpad"
+	"github.com/junglerider/utils/strpad"
 )
 
 // TestPadding checks all padding directions and Unicode symbol handling.

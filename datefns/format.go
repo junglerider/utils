@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"junglerider/utils/datefns/internal/locale"
+	"github.com/junglerider/utils/datefns/internal/locale"
 )
 
 var (

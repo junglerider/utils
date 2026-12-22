@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"junglerider/utils/strcase"
+	"github.com/junglerider/utils/strcase"
 )
 
 // TestConversions checks all case styles across representative inputs.

@@ -11,7 +11,7 @@ A Go adaptation of NPM [simov/slugify](https://github.com/simov/slugify). It tra
 | `Extend(mappings map[rune]string)` | Add or override process-wide character mappings. |
 
 ```go
-import "github.com/junglerider/utils/slugify"
+import "github.com/github.com/junglerider/utils/slugify"
 
 slugify.Slugify("Crème brûlée & tea")          // "Creme-brulee-and-tea"
 slugify.WithReplacement("some string", "_")     // "some_string"
@@ -25,7 +25,7 @@ slugify.Extend(map[rune]string{'☢': "radioactive"})
 slugify.Slugify("unicode ♥ is ☢")               // "unicode-love-is-radioactive"
 ```
 
-Examples assume `import "junglerider/utils/slugify"`.
+Examples assume `import "github.com/junglerider/utils/slugify"`.
 
 ## Options
 

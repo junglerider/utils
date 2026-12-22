@@ -1,6 +1,6 @@
 # strpad
 
-`junglerider/utils/strpad` pads and truncates strings using Lodash-style Unicode symbol boundaries.
+`github.com/junglerider/utils/strpad` pads and truncates strings using Lodash-style Unicode symbol boundaries.
 
 | Function | Description |
 | --- | --- |
@@ -12,7 +12,7 @@
 
 Lengths count Lodash-style symbols, not bytes. Invalid UTF-8 bytes are replaced with U+FFFD. Padding characters are required explicitly and repeat as needed; an empty padding string or a target length no greater than the input adds no padding.
 
-The examples are independent snippets inside a function and assume `import "junglerider/utils/strpad"`.
+The examples are independent snippets inside a function and assume `import "github.com/junglerider/utils/strpad"`.
 
 ## Pad
 

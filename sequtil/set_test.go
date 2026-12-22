@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"junglerider/utils/sequtil"
+	"github.com/junglerider/utils/sequtil"
 )
 
 // TestSetOperations checks all equality variants and repeatable inputs.

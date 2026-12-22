@@ -24,7 +24,7 @@ Functions preserve the input location. `AddDays` preserves local clock time acro
 import (
     "log"
 
-    "github.com/junglerider/utils/geolib"
+    "github.com/github.com/junglerider/utils/geolib"
 )
 
 march := time.Date(2024, time.March, 31, 9, 0, 0, 0, time.UTC)
@@ -85,17 +85,17 @@ English (`en` or `en-US`) is built in and is selected by an empty language strin
 
 | Language tag | Import path |
 | --- | --- |
-| `de` or `de-DE` | `junglerider/utils/datefns/locales/de` |
+| `de` or `de-DE` | `github.com/junglerider/utils/datefns/locales/de` |
 | `en` or `en-US` | Built in; no import needed |
-| `es` or `es-ES` | `junglerider/utils/datefns/locales/es` |
-| `fr` or `fr-FR` | `junglerider/utils/datefns/locales/fr` |
-| `it` or `it-IT` | `junglerider/utils/datefns/locales/it` |
-| `ja` or `ja-JP` | `junglerider/utils/datefns/locales/ja` |
-| `pt-BR` | `junglerider/utils/datefns/locales/ptbr` |
-| `pt-PT` | `junglerider/utils/datefns/locales/ptpt` |
-| `ru` or `ru-RU` | `junglerider/utils/datefns/locales/ru` |
-| `zh-Hans-CN` | `junglerider/utils/datefns/locales/zhhanscn` |
-| `zh-Hant-TW` | `junglerider/utils/datefns/locales/zhhanttw` |
+| `es` or `es-ES` | `github.com/junglerider/utils/datefns/locales/es` |
+| `fr` or `fr-FR` | `github.com/junglerider/utils/datefns/locales/fr` |
+| `it` or `it-IT` | `github.com/junglerider/utils/datefns/locales/it` |
+| `ja` or `ja-JP` | `github.com/junglerider/utils/datefns/locales/ja` |
+| `pt-BR` | `github.com/junglerider/utils/datefns/locales/ptbr` |
+| `pt-PT` | `github.com/junglerider/utils/datefns/locales/ptpt` |
+| `ru` or `ru-RU` | `github.com/junglerider/utils/datefns/locales/ru` |
+| `zh-Hans-CN` | `github.com/junglerider/utils/datefns/locales/zhhanscn` |
+| `zh-Hant-TW` | `github.com/junglerider/utils/datefns/locales/zhhanttw` |
 
 Language tags are case-insensitive and accept `_` in place of `-`. Bare `pt` and `zh` are not aliases because they do not identify a unique variant.
 
@@ -103,8 +103,8 @@ Language tags are case-insensitive and accept `_` in place of `-`. Bare `pt` and
 import (
 	"time"
 
-	"junglerider/utils/datefns"
-	_ "junglerider/utils/datefns/locales/fr"
+	"github.com/junglerider/utils/datefns"
+	_ "github.com/junglerider/utils/datefns/locales/fr"
 )
 
 date := time.Date(2024, time.March, 6, 15, 4, 5, 0, time.UTC)
@@ -140,4 +140,4 @@ Supported tokens:
 
 `Parse` uses `reference` for fields not present in the pattern, including the location. It rejects invalid calendar dates, mismatched weekdays, unsupported tokens, and unknown or unimported locales. This is intentionally a limited date-fns-style token set: ordinal-day tokens, time-zone tokens, and fractional seconds are not implemented.
 
-Examples are independent snippets inside a function and assume imports of `fmt`, `log`, `time`, and `junglerider/utils/datefns`.
+Examples are independent snippets inside a function and assume imports of `fmt`, `log`, `time`, and `github.com/junglerider/utils/datefns`.

@@ -1,6 +1,6 @@
 package ptpt
 
-import "junglerider/utils/datefns/internal/locale"
+import "github.com/junglerider/utils/datefns/internal/locale"
 
 func init() {
 	if err := locale.Register(locale.Locale{

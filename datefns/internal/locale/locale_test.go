@@ -3,7 +3,7 @@ package locale_test
 import (
 	"testing"
 
-	"junglerider/utils/datefns/internal/locale"
+	"github.com/junglerider/utils/datefns/internal/locale"
 )
 
 func TestEnglishIsBuiltInAndOtherLocalesAreOptIn(t *testing.T) {

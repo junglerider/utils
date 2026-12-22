@@ -4,7 +4,7 @@
 // subpackages under n2words/locales and must be imported explicitly.
 package n2words
 
-import "junglerider/utils/n2words/internal/engine"
+import "github.com/junglerider/utils/n2words/internal/engine"
 
 // EnglishUS is the BCP 47 code for American English.
 const EnglishUS = engine.EnglishUS

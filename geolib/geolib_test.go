@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"junglerider/utils/geolib"
+	"github.com/junglerider/utils/geolib"
 )
 
 func closeTo(t *testing.T, got, want, tolerance float64) {

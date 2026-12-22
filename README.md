@@ -2,7 +2,7 @@
 
 Utilities for Go applications, implemented with zero external dependencies, just the Go standard library. Most of these functions have been adapted from popular Node NPM packages, such as `lodash` and `parse-duration`.
 
- `junglerider/utils` requires Go 1.27.5 or later.
+ `github.com/junglerider/utils` requires Go 1.27 or later.
 
 ## [duration](duration/README.md) - parse duration string
 
@@ -64,7 +64,7 @@ Examples:
 | `Currency(value, language string, options ...CurrencyOptions)` | Spell an exact decimal string as a currency amount. |
 | `Convert(value, language string, form Form, options Options)` | Select the form and language-specific options dynamically. |
 
-English is built in. Other locales are opt-in through explicit blank imports from `junglerider/utils/n2words/locales/<locale>`.
+English is built in. Other locales are opt-in through explicit blank imports from `github.com/junglerider/utils/n2words/locales/<locale>`.
 
 ## [slugify](slugify/README.md) - transliterate text into slugs
 

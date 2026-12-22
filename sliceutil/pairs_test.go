@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"junglerider/utils/sliceutil"
+	"github.com/junglerider/utils/sliceutil"
 )
 
 // TestPairs checks conversions, aggregation, and unequal input lengths.
